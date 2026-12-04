@@ -1,0 +1,235 @@
+<header class="topbar">
+  <a class="brand" routerLink="/home" aria-label="Academia Financeiro, página inicial">
+    <span>academia<span class="brand-subtitle">financeiro</span></span>
+  </a>
+  <div class="top-actions"></div>
+</header>
+
+<main class="container">
+  <div class="intro">
+    <div>
+      <h1>Dashboard</h1>
+    </div>
+    <a class="primary-button intro-button" href="#nova-mensalidade"
+      ><span aria-hidden="true">＋</span> Nova mensalidade</a
+    >
+  </div>
+
+  @if (erro()) {
+    <div class="feedback error" role="alert">{{ erro() }}</div>
+  }
+  @if (mensagem()) {
+    <div class="feedback success" role="status">{{ mensagem() }}</div>
+  }
+
+  <section class="stats" aria-label="Resumo das mensalidades">
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Mensalidades</span
+        ><span class="stat-icon" aria-hidden="true"><i class="bi bi-wallet"></i></span>
+      </div>
+      <strong>{{ carregado() ? mensalidades().length : '—' }}</strong><small
+        >cadastradas no total</small
+      >
+    </article>
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Em aberto</span
+        ><span class="stat-icon amber" aria-hidden="true"
+          ><i class="bi bi-hourglass-bottom"></i
+        ></span>
+      </div>
+      <strong>{{ carregado() ? emAberto() : '—' }}</strong><small
+        >pendentes, parciais ou atrasadas</small
+      >
+    </article>
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Atrasadas</span
+        ><span class="stat-icon rose" aria-hidden="true"><i class="bi bi-clock-fill"></i></span>
+      </div>
+      <strong>{{ carregado() ? atrasadas() : '—' }}</strong><small
+        >sem pagamento após o vencimento</small
+      >
+    </article>
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Recebido simulado</span
+        ><span class="stat-icon green" aria-hidden="true"
+          ><i class="bi bi-arrow-up-right"></i
+        ></span>
+      </div>
+      <strong>{{ carregado() ? (totalRecebido() | currency: 'BRL') : '—' }}</strong><small
+        >líquido de estornos</small
+      >
+    </article>
+  </section>
+
+  <div class="layout">
+    <section class="panel list-panel" aria-labelledby="mensalidades-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="mensalidades-title">Mensalidades</h2>
+        </div>
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="atualizar()"
+          [disabled]="carregando() || salvando()"
+        >
+          <span aria-hidden="true">↻</span> Atualizar
+        </button>
+      </div>
+      @if (carregando()) {
+        <p class="empty" role="status">Carregando mensalidades...</p>
+      } @else if (!carregado()) {
+        <p class="empty">Os dados não estão disponíveis no momento.</p>
+      } @else if (mensalidades().length === 0) {
+        <div class="empty">
+          <span class="empty-icon" aria-hidden="true">▤</span
+          ><strong>Nenhuma mensalidade cadastrada</strong>
+          <p>Adicione uma mensalidade para começar a acompanhar.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Aluno</th>
+                <th>Vencimento</th>
+                <th>Valor</th>
+                <th>Recebido</th>
+                <th>Situação</th>
+                <th><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of mensalidades(); track item.id) {
+                <tr>
+                  <td class="student">
+                    <span class="avatar" aria-hidden="true">{{
+                      item.aluno.charAt(0).toUpperCase()
+                    }}</span>{{ item.aluno }}
+                  </td>
+                  <td>{{ item.vencimento | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ item.valor | currency: 'BRL' }}</td>
+                  <td>{{ item.recebido | currency: 'BRL' }}</td>
+                  <td>
+                    <span
+                      class="status"
+                      [class.paid]="item.status === 'PAGA'"
+                      [class.late]="item.status === 'ATRASADA'"
+                      [class.partial]="item.status === 'PARCIAL'"
+                      >{{ item.status }}</span
+                    >
+                  </td>
+                  <td>
+                    <button
+                      class="text-button"
+                      type="button"
+                      (click)="selecionar(item)"
+                      [disabled]="salvando()"
+                      [attr.aria-label]="'Simular evento para ' + item.aluno"
+                    >
+                      Simular
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <aside class="side">
+      <section class="panel form-panel" id="nova-mensalidade" aria-labelledby="nova-title">
+        <div class="form-heading">
+          <span class="form-icon" aria-hidden="true">＋</span>
+          <div>
+            <p class="eyebrow">NOVA MENSALIDADE</p>
+            <h2 id="nova-title">Adicionar cobrança</h2>
+          </div>
+        </div>
+        <p class="muted">Preencha os dados para cadastrar uma mensalidade.</p>
+        <form [formGroup]="formulario" (ngSubmit)="criar()">
+          <label for="aluno">Nome do aluno</label
+          ><input
+            id="aluno"
+            formControlName="aluno"
+            maxlength="120"
+            placeholder="Ex.: Aluno exemplo"
+            required
+          />
+          <label for="vencimento">Data de vencimento</label
+          ><input id="vencimento" type="date" formControlName="vencimento" required />
+          <label for="valor">Valor (R$)</label
+          ><input
+            id="valor"
+            type="number"
+            formControlName="valor"
+            min="0.01"
+            max="9999999999.99"
+            step="0.01"
+            placeholder="0,00"
+            required
+          />
+          @if (
+            formulario.touched && (formulario.invalid || !formulario.controls.aluno.value.trim())
+          ) {
+            <p class="validation">Preencha todos os campos corretamente.</p>
+          }
+          <button class="primary-button submit" type="submit" [disabled]="salvando()">
+            Cadastrar mensalidade <span aria-hidden="true">→</span>
+          </button>
+        </form>
+      </section>
+      @if (selecionada(); as item) {
+        <section class="panel form-panel" aria-labelledby="evento-title">
+          <div class="form-heading">
+            <span class="form-icon" aria-hidden="true">↗</span>
+            <div>
+              <p class="eyebrow">AÇÃO DE TESTE</p>
+              <h2 id="evento-title">Simular evento</h2>
+            </div>
+          </div>
+          <p class="muted">
+            Mensalidade de <strong>{{ item.aluno }}</strong>.
+          </p>
+          <form [formGroup]="eventoForm" (ngSubmit)="registrar()">
+            <label for="tipo">Tipo de evento</label
+            ><select id="tipo" formControlName="tipo">
+              <option value="PAGAMENTO">Pagamento</option>
+              <option value="ESTORNO">Estorno</option>
+            </select>
+            <label for="evento-valor">Valor (R$)</label
+            ><input
+              id="evento-valor"
+              type="number"
+              formControlName="valor"
+              min="0.01"
+              max="9999999999.99"
+              step="0.01"
+              required
+            />
+            @if (eventoForm.touched && eventoForm.invalid) {
+              <p class="validation">Informe um valor válido.</p>
+            }
+            <button class="primary-button submit" type="submit" [disabled]="salvando()">
+              Registrar simulação <span aria-hidden="true">→</span>
+            </button>
+            <button
+              class="secondary-button"
+              type="button"
+              (click)="selecionada.set(null)"
+              [disabled]="salvando()"
+            >
+              Cancelar
+            </button>
+          </form>
+        </section>
+      }
+    </aside>
+  </div>
+  <footer>Academia Financeiro <span>·</span> Gestão mais simples para sua rotina.</footer>
+</main>
