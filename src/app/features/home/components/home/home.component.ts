@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -9,8 +9,7 @@ interface Mensalidade {
   aluno: string;
   vencimento: string;
   valor: number;
-  recebido: number;
-  status: 'PENDENTE' | 'PARCIAL' | 'PAGA' | 'ATRASADA';
+  contato: string | null;
 }
 
 @Component({
@@ -22,7 +21,6 @@ interface Mensalidade {
 })
 export class HomeComponent {
   private readonly http = inject(HttpClient);
-  private eventoPendente: { mensalidadeId: number; tipo: string; valor: number; id: string } | null = null;
 
   protected readonly mensalidades = signal<Mensalidade[]>([]);
   protected readonly carregando = signal(true);
@@ -30,23 +28,10 @@ export class HomeComponent {
   protected readonly salvando = signal(false);
   protected readonly erro = signal('');
   protected readonly mensagem = signal('');
-  protected readonly selecionada = signal<Mensalidade | null>(null);
-  protected readonly totalRecebido = computed(() =>
-    this.mensalidades().reduce((total, item) => total + item.recebido, 0),
-  );
-  protected readonly emAberto = computed(() =>
-    this.mensalidades().filter((item) => item.status !== 'PAGA').length,
-  );
-  protected readonly atrasadas = computed(() =>
-    this.mensalidades().filter((item) => item.status === 'ATRASADA').length,
-  );
   protected readonly formulario = new FormGroup({
     aluno: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
+    contato: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(255)] }),
     vencimento: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    valor: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01), Validators.max(9999999999.99)]),
-  });
-  protected readonly eventoForm = new FormGroup({
-    tipo: new FormControl<'PAGAMENTO' | 'ESTORNO'>('PAGAMENTO', { nonNullable: true }),
     valor: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01), Validators.max(9999999999.99)]),
   });
 
@@ -90,45 +75,10 @@ export class HomeComponent {
     });
   }
 
-  protected selecionar(item: Mensalidade): void {
-    this.selecionada.set(item);
-    this.eventoForm.reset({ tipo: 'PAGAMENTO', valor: Math.max(0, item.valor - item.recebido) || null });
-    this.erro.set('');
-    this.mensagem.set('');
-  }
-
-  protected registrar(): void {
-    const item = this.selecionada();
-    const { tipo, valor } = this.eventoForm.getRawValue();
-    if (!item || this.eventoForm.invalid || valor === null || this.salvando()) {
-      this.eventoForm.markAllAsTouched();
-      return;
-    }
-    if (!this.eventoPendente || this.eventoPendente.mensalidadeId !== item.id
-        || this.eventoPendente.tipo !== tipo || this.eventoPendente.valor !== valor) {
-      this.eventoPendente = { mensalidadeId: item.id, tipo, valor, id: crypto.randomUUID() };
-    }
-    this.salvando.set(true);
-    this.erro.set('');
-    this.mensagem.set('');
-    this.http.post(`/api/mensalidades/${item.id}/eventos-simulados`, {
-      id: this.eventoPendente.id, tipo, valor,
-    }).subscribe({
-      next: () => {
-        this.eventoPendente = null;
-        this.salvando.set(false);
-        this.selecionada.set(null);
-        this.mensagem.set('Evento simulado registrado com sucesso.');
-        this.atualizar();
-      },
-      error: (error: HttpErrorResponse) => this.falhou(error),
-    });
-  }
-
   private falhou(error: HttpErrorResponse): void {
     this.salvando.set(false);
     this.erro.set(error.status === 400
-      ? 'Confira os dados: use valores com até duas casas decimais e não estorne mais que o total recebido.'
+      ? 'Confira os dados: informe aluno, vencimento e valor positivo com até duas casas decimais.'
       : 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.');
   }
 }

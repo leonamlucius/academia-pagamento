@@ -12,28 +12,16 @@ describe('Dashboard', () => {
     });
   });
 
-  it('exibe mensalidades e registra pagamento simulado', () => {
+  it('exibe mensalidades cadastradas', () => {
     const fixture = TestBed.createComponent(HomeComponent);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/mensalidades').flush([
-      { id: 1, aluno: 'Aluno teste', vencimento: '2026-12-10', valor: 100, recebido: 40, status: 'PARCIAL' },
+      { id: 1, aluno: 'Aluno teste', contato: 'Contato teste', vencimento: '2026-12-10', valor: 100 },
     ]);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Aluno teste');
-    expect(element.textContent).toContain('PARCIAL');
-
-    element.querySelector<HTMLButtonElement>('.text-button')!.click();
-    fixture.detectChanges();
-    element.querySelector<HTMLButtonElement>('[aria-labelledby="evento-title"] .submit')!.click();
-    const request = http.expectOne('/api/mensalidades/1/eventos-simulados');
-    expect(request.request.body).toEqual({ id: expect.any(String), tipo: 'PAGAMENTO', valor: 60 });
-    request.flush(null);
-    http.expectOne('/api/mensalidades').flush([
-      { id: 1, aluno: 'Aluno teste', vencimento: '2026-12-10', valor: 100, recebido: 100, status: 'PAGA' },
-    ]);
-    fixture.detectChanges();
-    expect(element.textContent).toContain('PAGA');
+    expect(element.textContent).toContain('Contato teste');
     http.verify();
   });
 
@@ -60,12 +48,13 @@ describe('Dashboard', () => {
       input.dispatchEvent(new Event('input'));
     };
     preencher('#aluno', 'Aluno teste');
+    preencher('#contato', 'Contato teste');
     preencher('#vencimento', '2026-12-10');
     preencher('#valor', '100');
     element.querySelector<HTMLButtonElement>('#nova-mensalidade .submit')!.click();
     const request = http.expectOne('/api/mensalidades');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ aluno: 'Aluno teste', vencimento: '2026-12-10', valor: 100 });
+    expect(request.request.body).toEqual({ aluno: 'Aluno teste', contato: 'Contato teste', vencimento: '2026-12-10', valor: 100 });
     request.flush(null);
     http.expectOne('/api/mensalidades').flush([]);
     fixture.detectChanges();

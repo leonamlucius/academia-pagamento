@@ -16,7 +16,7 @@ describe('Rotas', () => {
     TestBed.inject(HttpTestingController).expectOne('/api/mensalidades').flush([]);
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/home');
-    expect(harness.routeNativeElement?.textContent).toContain('Financeiro da academia');
+    expect(harness.routeNativeElement?.textContent).toContain('Dashboard');
   });
 
   it('abre a página de login', async () => {
