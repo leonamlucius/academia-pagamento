@@ -2,13 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideEnvironmentNgxMask } from 'ngx-mask';
 import { HomeComponent } from './home.component';
 
 describe('Dashboard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HomeComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideEnvironmentNgxMask()],
     });
   });
 
@@ -48,13 +49,13 @@ describe('Dashboard', () => {
       input.dispatchEvent(new Event('input'));
     };
     preencher('#aluno', 'Aluno teste');
-    preencher('#contato', 'Contato teste');
+    preencher('#contato', '11999999999');
     preencher('#vencimento', '2026-12-10');
     preencher('#valor', '100');
     element.querySelector<HTMLButtonElement>('#nova-mensalidade .submit')!.click();
     const request = http.expectOne('/api/mensalidades');
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ aluno: 'Aluno teste', contato: 'Contato teste', vencimento: '2026-12-10', valor: 100 });
+    expect(request.request.body).toEqual({ aluno: 'Aluno teste', contato: '11999999999', vencimento: '2026-12-10', valor: '100.00' });
     request.flush(null);
     http.expectOne('/api/mensalidades').flush([]);
     fixture.detectChanges();

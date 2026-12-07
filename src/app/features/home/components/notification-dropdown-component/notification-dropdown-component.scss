@@ -1,0 +1,49 @@
+.notification-dropdown {
+  position: absolute;
+  top: 60px;
+  right: 10px;
+  background: #fff;
+  border: 1px solid #e4ebe3;
+  border-radius: 4px;
+  width: 100%;
+  max-width: max-content;
+  min-width: 200px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.notification {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+hr {
+  border: none;
+  border-top: 1px solid #e4ebe3;
+  margin: 0;
+  width: 100%;
+}
+.send-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  color: #216843;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 15px;
+}
+
+.send-button:hover {
+  background: #e4ebe3;
+}

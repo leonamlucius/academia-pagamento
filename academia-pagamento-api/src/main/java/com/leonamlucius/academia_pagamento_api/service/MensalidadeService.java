@@ -70,4 +70,15 @@ public class MensalidadeService {
                         }
                 }
         }
+
+        public List<MensalidadeResponse> todasForaDaValidade() {
+                List<Mensalidade> mensalidadesForaDaValidade = repository.findAll().stream()
+                                .filter(m -> m.getStatus() == StatusMensalidade.ATRASADA)
+                                .toList();
+
+                return mensalidadesForaDaValidade.stream()
+                                .map(m -> new MensalidadeResponse(m.getId(), m.getAluno(), m.getVencimento(),
+                                                m.getValor(), m.getContato(), m.getStatus()))
+                                .toList();
+        }
 }

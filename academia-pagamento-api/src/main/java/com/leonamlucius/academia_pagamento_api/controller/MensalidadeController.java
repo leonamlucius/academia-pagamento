@@ -35,4 +35,9 @@ public class MensalidadeController {
         return response; // You may want to return the created MensalidadeResponse instead of null
     }
 
+    @GetMapping("/fora-da-validade")
+    public List<MensalidadeResponse> todasForaDaValidade() {
+        return service.todasForaDaValidade();
+    }
+
 }
