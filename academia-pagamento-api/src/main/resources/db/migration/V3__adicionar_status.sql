@@ -1,0 +1,1 @@
+ALTER TABLE mensalidade ADD COLUMN status VARCHAR(255);

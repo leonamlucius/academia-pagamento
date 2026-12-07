@@ -10,6 +10,7 @@ interface Mensalidade {
   vencimento: string;
   valor: number;
   contato: string | null;
+  status: string | null;
 }
 
 @Component({
@@ -29,10 +30,17 @@ export class HomeComponent {
   protected readonly erro = signal('');
   protected readonly mensagem = signal('');
   protected readonly formulario = new FormGroup({
-    aluno: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
+    aluno: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(120)],
+    }),
     contato: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(255)] }),
     vencimento: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    valor: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01), Validators.max(9999999999.99)]),
+    valor: new FormControl<number | null>(null, [
+      Validators.required,
+      Validators.min(0.01),
+      Validators.max(9999999999.99),
+    ]),
   });
 
   constructor() {
@@ -49,7 +57,9 @@ export class HomeComponent {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar as mensalidades. Verifique se a API está em execução e tente atualizar.');
+        this.erro.set(
+          'Não foi possível carregar as mensalidades. Verifique se a API está em execução e tente atualizar.',
+        );
         this.carregado.set(false);
         this.carregando.set(false);
       },
@@ -57,7 +67,11 @@ export class HomeComponent {
   }
 
   protected criar(): void {
-    if (this.formulario.invalid || !this.formulario.controls.aluno.value.trim() || this.salvando()) {
+    if (
+      this.formulario.invalid ||
+      !this.formulario.controls.aluno.value.trim() ||
+      this.salvando()
+    ) {
       this.formulario.markAllAsTouched();
       return;
     }
@@ -77,8 +91,10 @@ export class HomeComponent {
 
   private falhou(error: HttpErrorResponse): void {
     this.salvando.set(false);
-    this.erro.set(error.status === 400
-      ? 'Confira os dados: informe aluno, vencimento e valor positivo com até duas casas decimais.'
-      : 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.');
+    this.erro.set(
+      error.status === 400
+        ? 'Confira os dados: informe aluno, vencimento e valor positivo com até duas casas decimais.'
+        : 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.',
+    );
   }
 }
