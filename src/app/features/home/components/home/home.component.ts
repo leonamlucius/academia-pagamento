@@ -1,28 +1,32 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-
-interface Mensalidade {
-  id: number;
-  aluno: string;
-  vencimento: string;
-  valor: number;
-  contato: string | null;
-  status: string | null;
-}
+import { NgxMaskDirective } from 'ngx-mask';
+import { HomeService, Mensalidade } from '../../services/home-service';
+import { NotificationDropdownService } from '../../services/notification-dropdown-service';
+import { NotificationDropdownComponent } from '../notification-dropdown-component/notification-dropdown-component';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ReactiveFormsModule, CurrencyPipe, DatePipe],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DatePipe,
+    NgxMaskDirective,
+    NotificationDropdownComponent,
+  ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HomeComponent {
-  private readonly http = inject(HttpClient);
+export class HomeComponent implements OnInit {
+  private readonly homeService = inject(HomeService);
+  protected readonly notificationDropdownService = inject(NotificationDropdownService);
 
+  protected readonly foraDaValidade = signal<Mensalidade[]>([]);
   protected readonly mensalidades = signal<Mensalidade[]>([]);
   protected readonly carregando = signal(true);
   protected readonly carregado = signal(false);
@@ -36,7 +40,7 @@ export class HomeComponent {
     }),
     contato: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(255)] }),
     vencimento: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    valor: new FormControl<number | null>(null, [
+    valor: new FormControl<number | string | null>(null, [
       Validators.required,
       Validators.min(0.01),
       Validators.max(9999999999.99),
@@ -47,10 +51,34 @@ export class HomeComponent {
     this.atualizar();
   }
 
+  ngOnInit(): void {
+    this.homeService.getAllForaDaValidade().subscribe({
+      next: (dados) => {
+        this.foraDaValidade.set(dados);
+      },
+      error: () => {
+        this.erro.set('Não foi possível carregar as mensalidades fora da validade.');
+      },
+    });
+
+    this.notificationDropdownService.mensalidadeScroll$.subscribe({
+      next: (id) => {
+        if (id) {
+          const element = document.getElementById(`mensalidade-${id}`);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth' });
+            element.classList.add('marked');
+            setTimeout(() => element.classList.remove('marked'), 3000);
+          }
+        }
+      },
+    });
+  }
+
   protected atualizar(): void {
     this.carregando.set(true);
     this.erro.set('');
-    this.http.get<Mensalidade[]>('/api/mensalidades').subscribe({
+    this.homeService.listar().subscribe({
       next: (dados) => {
         this.mensalidades.set(dados);
         this.carregado.set(true);
@@ -78,7 +106,7 @@ export class HomeComponent {
     this.salvando.set(true);
     this.erro.set('');
     this.mensagem.set('');
-    this.http.post('/api/mensalidades', this.formulario.getRawValue()).subscribe({
+    this.homeService.criar(this.formulario.getRawValue()).subscribe({
       next: () => {
         this.formulario.reset();
         this.salvando.set(false);
