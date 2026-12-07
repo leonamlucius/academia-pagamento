@@ -10,9 +10,6 @@
     <div>
       <h1>Dashboard</h1>
     </div>
-    <a class="primary-button intro-button" href="#nova-mensalidade"
-      ><span aria-hidden="true">＋</span> Nova mensalidade</a
-    >
   </div>
 
   @if (erro()) {
@@ -26,11 +23,43 @@
     <article class="stat">
       <div class="stat-heading">
         <span>Mensalidades</span
-        ><span class="stat-icon" aria-hidden="true"><i class="bi bi-wallet"></i></span>
+        ><span class="stat-icon" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
       </div>
       <strong>{{ carregado() ? mensalidades().length : '—' }}</strong><small
         >cadastradas no total</small
       >
+    </article>
+
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Mensalidades pendentes</span
+        ><span class="stat-icon" aria-hidden="true"><i class="bi bi-clock-fill"></i></span>
+      </div>
+      <strong>{{
+        carregado() ? mensalidades().filter((m) => m.status === 'PENDENTE').length : '—'
+      }}</strong><small>cadastradas no total</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Mensalidades atrasadas</span
+        ><span class="stat-icon" aria-hidden="true"
+          ><i class="bi bi-exclamation-circle-fill"></i
+        ></span>
+      </div>
+      <strong>{{
+        carregado() ? mensalidades().filter((m) => m.status === 'ATRASADA').length : '—'
+      }}</strong><small>cadastradas no total</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Mensalidades pagas</span
+        ><span class="stat-icon" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+      </div>
+      <strong>{{
+        carregado() ? mensalidades().filter((m) => m.status === 'PAGA').length : '—'
+      }}</strong><small>cadastradas no total</small>
     </article>
   </section>
 
@@ -41,12 +70,12 @@
           <h2 id="mensalidades-title">Mensalidades</h2>
         </div>
         <button
-          class="secondary-button"
+          class="reload-button"
           type="button"
           (click)="atualizar()"
           [disabled]="carregando() || salvando()"
         >
-          <span aria-hidden="true">↻</span> Atualizar
+          <i class="bi bi-arrow-repeat"></i>
         </button>
       </div>
       @if (carregando()) {
@@ -68,19 +97,21 @@
                 <th>Contato</th>
                 <th>Vencimento</th>
                 <th>Valor</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               @for (item of mensalidades(); track item.id) {
                 <tr>
                   <td class="student">
-                    <span class="avatar" aria-hidden="true">{{
-                      item.aluno.charAt(0).toUpperCase()
-                    }}</span>{{ item.aluno }}
+                    {{ item.aluno }}
                   </td>
                   <td>{{ item.contato || '—' }}</td>
                   <td>{{ item.vencimento | date: 'dd/MM/yyyy' }}</td>
                   <td>{{ item.valor | currency: 'BRL' }}</td>
+                  <td>
+                    <span [class.paid]="item.status === 'PAGA'" [class.late]="item.status === 'ATRASADA'" [class.partial]="item.status === 'PENDENTE'">{{ item.status || '—' }}</span>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -92,9 +123,7 @@
     <aside class="side">
       <section class="panel form-panel" id="nova-mensalidade" aria-labelledby="nova-title">
         <div class="form-heading">
-          <span class="form-icon" aria-hidden="true">＋</span>
           <div>
-            <p class="eyebrow">NOVA MENSALIDADE</p>
             <h2 id="nova-title">Adicionar cobrança</h2>
           </div>
         </div>
