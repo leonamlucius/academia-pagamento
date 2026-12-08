@@ -1,0 +1,11 @@
+@if (deleteService.show$ | async) {
+  <div class="delete-dropdown">
+    <div class="delete-content">
+      <h2>Deseja realmente excluir?</h2>
+      <div class="delete-actions">
+        <button class="secondary-button" (click)="deleteService.toggleShow()">Cancelar</button>
+        <button class="primary-button" (click)="deletar()">Excluir</button>
+      </div>
+    </div>
+  </div>
+}

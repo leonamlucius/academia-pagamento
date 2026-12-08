@@ -1,38 +1,40 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgxMaskDirective } from 'ngx-mask';
 import { HomeService, Mensalidade } from '../../services/home-service';
 import { NotificationDropdownService } from '../../services/notification-dropdown-service';
 import { NotificationDropdownComponent } from '../notification-dropdown-component/notification-dropdown-component';
+import { ModalEditComponent } from '../modal-edit-component/modal-edit-component';
+import { ModalEditService } from '../../services/modal-edit-service';
+import { DeleteService } from '../../services/delete-service';
+import { DeleteComponent } from '../../components/delete-component/delete-component';
 
 @Component({
   selector: 'app-home',
   imports: [
     RouterLink,
+    AsyncPipe,
     ReactiveFormsModule,
     CurrencyPipe,
     DatePipe,
     NgxMaskDirective,
     NotificationDropdownComponent,
+    ModalEditComponent,
+    DeleteComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent implements OnInit {
-  private readonly homeService = inject(HomeService);
+  protected readonly homeService = inject(HomeService);
   protected readonly notificationDropdownService = inject(NotificationDropdownService);
+  protected readonly modalEditService = inject(ModalEditService);
+  protected readonly deleteService = inject(DeleteService);
 
-  protected readonly foraDaValidade = signal<Mensalidade[]>([]);
-  protected readonly mensalidades = signal<Mensalidade[]>([]);
-  protected readonly carregando = signal(true);
-  protected readonly carregado = signal(false);
-  protected readonly salvando = signal(false);
-  protected readonly erro = signal('');
-  protected readonly mensagem = signal('');
   protected readonly formulario = new FormGroup({
     aluno: new FormControl('', {
       nonNullable: true,
@@ -48,16 +50,16 @@ export class HomeComponent implements OnInit {
   });
 
   constructor() {
+    this.homeService.iniciar();
     this.atualizar();
   }
 
   ngOnInit(): void {
     this.homeService.getAllForaDaValidade().subscribe({
-      next: (dados) => {
-        this.foraDaValidade.set(dados);
-      },
       error: () => {
-        this.erro.set('Não foi possível carregar as mensalidades fora da validade.');
+        this.homeService.atualizarEstado({
+          erro: 'Não foi possível carregar as mensalidades fora da validade.',
+        });
       },
     });
 
@@ -74,43 +76,54 @@ export class HomeComponent implements OnInit {
       },
     });
   }
+  protected readonly valorNumerico = (valor: unknown): number | null => {
+    if (typeof valor === 'number') {
+      return Number.isFinite(valor) ? valor : null;
+    }
 
-  protected atualizar(): void {
-    this.carregando.set(true);
-    this.erro.set('');
-    this.homeService.listar().subscribe({
-      next: (dados) => {
-        this.mensalidades.set(dados);
-        this.carregado.set(true);
-        this.carregando.set(false);
-      },
-      error: () => {
-        this.erro.set(
-          'Não foi possível carregar as mensalidades. Verifique se a API está em execução e tente atualizar.',
-        );
-        this.carregado.set(false);
-        this.carregando.set(false);
-      },
+    if (typeof valor !== 'string' || !/^\d+(\.\d{0,2})?$/.test(valor)) {
+      return null;
+    }
+
+    return Number(valor);
+  };
+  public editar(item: Mensalidade): void {
+    this.modalEditService.setMensalidade(item);
+    this.modalEditService.toggleModal();
+  }
+
+  public deletar(id: number): void {
+    this.deleteService.setDeleteId(id);
+    this.deleteService.toggleShow();
+    
+  }
+
+  public toggleDropdown(event: Event, id: number): void {
+    this.homeService.atualizarEstado({
+      dropdownOpen: this.homeService.estadoAtual.dropdownOpen === id ? 0 : id,
     });
+  }
+  protected atualizar(): void {
+    this.homeService.atualizar();
   }
 
   protected criar(): void {
     if (
       this.formulario.invalid ||
       !this.formulario.controls.aluno.value.trim() ||
-      this.salvando()
+      this.homeService.estadoAtual.salvando
     ) {
       this.formulario.markAllAsTouched();
       return;
     }
-    this.salvando.set(true);
-    this.erro.set('');
-    this.mensagem.set('');
+    this.homeService.atualizarEstado({ salvando: true, erro: '', mensagem: '' });
     this.homeService.criar(this.formulario.getRawValue()).subscribe({
       next: () => {
         this.formulario.reset();
-        this.salvando.set(false);
-        this.mensagem.set('Mensalidade cadastrada com sucesso.');
+        this.homeService.atualizarEstado({
+          salvando: false,
+          mensagem: 'Mensalidade cadastrada com sucesso.',
+        });
         this.atualizar();
       },
       error: (error: HttpErrorResponse) => this.falhou(error),
@@ -118,11 +131,12 @@ export class HomeComponent implements OnInit {
   }
 
   private falhou(error: HttpErrorResponse): void {
-    this.salvando.set(false);
-    this.erro.set(
-      error.status === 400
-        ? 'Confira os dados: informe aluno, vencimento e valor positivo com até duas casas decimais.'
-        : 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.',
-    );
+    this.homeService.atualizarEstado({
+      salvando: false,
+      erro:
+        error.status === 400
+          ? 'Confira os dados: informe aluno, vencimento e valor positivo com até duas casas decimais.'
+          : 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.',
+    });
   }
 }

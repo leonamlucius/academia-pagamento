@@ -1,0 +1,64 @@
+@if (modalEditService.showModal$ | async) {
+  <div class="backdrop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-edit-title">Editar mensalidade</h2>
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Fechar"
+          (click)="modalEditService.toggleModal()"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        @if (modalEditService.mensalidade$ | async) {
+          <div class="formulario" [formGroup]="formulario">
+            <label for="edit-aluno">Nome do aluno</label>
+            <input id="edit-aluno" formControlName="aluno" maxlength="120" #alunoInput />
+
+            <label for="edit-contato">Contato</label>
+            <input
+              id="edit-contato"
+              formControlName="contato"
+              maxlength="255"
+              mask="(00) 00000-0000"
+              #contatoInput
+            />
+
+            <label for="edit-vencimento">Data de vencimento</label>
+            <input id="edit-vencimento" type="date" formControlName="vencimento" #vencimentoInput />
+
+            <label for="edit-valor">Valor (R$)</label>
+            <input
+              id="edit-valor"
+              type="text"
+              inputmode="decimal"
+              formControlName="valor"
+              mask="separator.2"
+              thousandSeparator="."
+              decimalMarker=","
+              prefix="R$ "
+              placeholder="R$ 0,00"
+              [dropSpecialCharacters]="true"
+              [outputTransformFn]="valorNumerico"
+              #valorInput
+              required
+            />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="secondary-button" (click)="modalEditService.toggleModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="primary-button" (click)="editarMensalidade()">
+              Salvar
+            </button>
+          </div>
+        } @else {
+          <p role="status">Nenhuma mensalidade selecionada.</p>
+        }
+      </div>
+    </div>
+  </div>
+}

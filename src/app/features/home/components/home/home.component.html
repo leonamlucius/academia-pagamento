@@ -1,3 +1,4 @@
+@if (homeService.estado$ | async; as estado) {
 <header class="topbar">
   <a class="brand" routerLink="/home" aria-label="Academia Financeiro, página inicial">
     <span>academia</span>
@@ -7,14 +8,14 @@
       class="notification-button"
       (click)="notificationDropdownService.toggleNotificationDropdown(true)"
     >
-      @if (foraDaValidade().length > 0) {
+      @if (estado.foraDaValidade.length > 0) {
         <i class="bi bi-bell-fill"></i>
       } @else {
         <i class="bi bi-bell"></i>
       }
       <span class="notification-count">
-        @if (foraDaValidade().length < 9) {
-          {{ foraDaValidade().length }}
+        @if (estado.foraDaValidade.length < 9) {
+          {{ estado.foraDaValidade.length }}
         } @else {
           9+
         }
@@ -31,11 +32,11 @@
     </div>
   </div>
 
-  @if (erro()) {
-    <div class="feedback error" role="alert">{{ erro() }}</div>
+  @if (estado.erro) {
+    <div class="feedback error" role="alert">{{ estado.erro }}</div>
   }
-  @if (mensagem()) {
-    <div class="feedback success" role="status">{{ mensagem() }}</div>
+  @if (estado.mensagem) {
+    <div class="feedback success" role="status">{{ estado.mensagem }}</div>
   }
 
   <section class="stats" aria-label="Resumo das mensalidades">
@@ -43,7 +44,7 @@
       <div class="stat-heading">
         <span class="stat-title">Mensalidades</span>
       </div>
-      <strong>{{ carregado() ? mensalidades().length : '—' }}</strong><small
+      <strong>{{ estado.carregado ? estado.mensalidades.length : '—' }}</strong><small
         >cadastradas no total</small
       >
     </article>
@@ -53,7 +54,7 @@
         <span class="stat-title">Mensalidades pendentes</span>
       </div>
       <strong>{{
-        carregado() ? mensalidades().filter((m) => m.status === 'PENDENTE').length : '—'
+        estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PENDENTE').length : '—'
       }}</strong><small>cadastradas no total</small>
     </article>
 
@@ -62,7 +63,7 @@
         <span class="stat-title">Mensalidades atrasadas</span>
       </div>
       <strong>{{
-        carregado() ? mensalidades().filter((m) => m.status === 'ATRASADA').length : '—'
+        estado.carregado ? estado.mensalidades.filter((m) => m.status === 'ATRASADA').length : '—'
       }}</strong><small>cadastradas no total</small>
     </article>
 
@@ -71,7 +72,7 @@
         <span class="stat-title">Mensalidades pagas</span>
       </div>
       <strong>{{
-        carregado() ? mensalidades().filter((m) => m.status === 'PAGA').length : '—'
+        estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PAGA').length : '—'
       }}</strong><small>cadastradas no total</small>
     </article>
   </section>
@@ -86,16 +87,16 @@
           class="reload-button"
           type="button"
           (click)="atualizar()"
-          [disabled]="carregando() || salvando()"
+          [disabled]="estado.carregando || estado.salvando"
         >
           <i class="bi bi-arrow-repeat"></i>
         </button>
       </div>
-      @if (carregando()) {
+      @if (estado.carregando) {
         <p class="empty" role="status">Carregando mensalidades...</p>
-      } @else if (!carregado()) {
+      } @else if (!estado.carregado) {
         <p class="empty">Os dados não estão disponíveis no momento.</p>
-      } @else if (mensalidades().length === 0) {
+      } @else if (estado.mensalidades.length === 0) {
         <div class="empty">
           <span class="empty-icon" aria-hidden="true">▤</span
           ><strong>Nenhuma mensalidade cadastrada</strong>
@@ -111,10 +112,11 @@
                 <th>Vencimento</th>
                 <th>Valor</th>
                 <th>Status</th>
+                <th>Ações</th>
               </tr>
             </thead>
             <tbody>
-              @for (item of mensalidades(); track item.id) {
+              @for (item of estado.mensalidades; track item.id) {
                 <tr [id]="'mensalidade-' + item.id">
                   <td class="student">
                     {{ item.aluno }}
@@ -132,6 +134,18 @@
 
                       {{ item.status || '—' }}</span
                     >
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <button type="button" (click)="toggleDropdown($event, item.id)">
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+
+                      <div class="dropdown-menu" [class.show]="estado.dropdownOpen === item.id">
+                        <button type="button" (click)="editar(item)">Editar</button>
+                        <button type="button" (click)="deletar(item.id)">Excluir</button>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               }
@@ -179,8 +193,9 @@
             thousandSeparator="."
             decimalMarker=","
             prefix="R$ "
-            [leadZero]="true"
             placeholder="R$ 0,00"
+            [dropSpecialCharacters]="true"
+            [outputTransformFn]="valorNumerico"
             required
           />
           @if (
@@ -188,7 +203,7 @@
           ) {
             <p class="validation">Preencha todos os campos corretamente.</p>
           }
-          <button class="primary-button submit" type="submit" [disabled]="salvando()">
+          <button class="primary-button submit" type="submit" [disabled]="estado.salvando">
             <p>Cadastrar mensalidade</p>
           </button>
         </form>
@@ -196,3 +211,7 @@
     </aside>
   </div>
 </main>
+
+<app-modal-edit-component></app-modal-edit-component>
+<app-delete-component></app-delete-component>
+}

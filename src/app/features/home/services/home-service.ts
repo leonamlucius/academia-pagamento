@@ -15,7 +15,31 @@ export interface CriacaoMensalidade {
   aluno: string;
   vencimento: string;
   valor: number | string | null;
-  contato: string;
+  contato: string | null;
+}
+
+interface EstadoHome {
+  dropdownOpen: number;
+  foraDaValidade: Mensalidade[];
+  mensalidades: Mensalidade[];
+  carregando: boolean;
+  carregado: boolean;
+  salvando: boolean;
+  erro: string;
+  mensagem: string;
+}
+
+function estadoInicial(): EstadoHome {
+  return {
+    dropdownOpen: 0,
+    foraDaValidade: [],
+    mensalidades: [],
+    carregando: true,
+    carregado: false,
+    salvando: false,
+    erro: '',
+    mensagem: '',
+  };
 }
 
 @Injectable({
@@ -26,10 +50,46 @@ export class HomeService {
   private readonly url = '/api/mensalidades';
 
   private mensalidadeForaDaValidadeSubject = new BehaviorSubject<Mensalidade[]>([]);
+  private readonly estadoSubject = new BehaviorSubject<EstadoHome>(estadoInicial());
+  private ultimaAtualizacao = 0;
 
   public mensalidadeForaDaValidade$ = this.mensalidadeForaDaValidadeSubject.asObservable();
+  public readonly estado$ = this.estadoSubject.asObservable();
 
-  
+  public get estadoAtual(): Readonly<EstadoHome> {
+    return this.estadoSubject.value;
+  }
+
+  public atualizarEstado(alteracoes: Partial<EstadoHome>): void {
+    this.estadoSubject.next({ ...this.estadoSubject.value, ...alteracoes });
+  }
+
+  public iniciar(): void {
+    this.ultimaAtualizacao++;
+    this.estadoSubject.next(estadoInicial());
+  }
+
+  public atualizar(): void {
+    const atualizacao = ++this.ultimaAtualizacao;
+    this.atualizarEstado({ carregando: true, erro: '' });
+    this.listar().subscribe({
+      next: (mensalidades) => {
+        if (atualizacao === this.ultimaAtualizacao) {
+          this.atualizarEstado({ mensalidades, carregado: true, carregando: false });
+        }
+      },
+      error: () => {
+        if (atualizacao === this.ultimaAtualizacao) {
+          this.atualizarEstado({
+            erro: 'Não foi possível carregar as mensalidades. Verifique se a API está em execução e tente atualizar.',
+            carregado: false,
+            carregando: false,
+          });
+        }
+      },
+    });
+  }
+
   public listar(): Observable<Mensalidade[]> {
     return this.http.get<Mensalidade[]>(this.url);
   }
@@ -41,8 +101,13 @@ export class HomeService {
   public getAllForaDaValidade(): Observable<Mensalidade[]> {
     return this.http
       .get<Mensalidade[]>(`${this.url}/fora-da-validade`)
-      .pipe(tap((mensalidades) => this.mensalidadeForaDaValidadeSubject.next(mensalidades)));
+      .pipe(tap((mensalidades) => {
+        this.mensalidadeForaDaValidadeSubject.next(mensalidades);
+        this.atualizarEstado({ foraDaValidade: mensalidades });
+      }));
   }
 
- 
+  public delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
 }
