@@ -81,4 +81,35 @@ public class MensalidadeService {
                                                 m.getValor(), m.getContato(), m.getStatus()))
                                 .toList();
         }
+
+        public void deleteMensalidade(Long id) {
+                repository.deleteById(id);
+        }
+
+        public MensalidadeResponse patchMensalidade(Long id, MensalidadeRequest input) {
+                Mensalidade mensalidade = repository.findById(id)
+                                .orElseThrow(() -> new RuntimeException("Mensalidade not found"));
+                if (input.aluno() != null) {
+                        mensalidade.setAluno(input.aluno().trim());
+                }
+                if (input.vencimento() != null) {
+
+                        if (input.vencimento().isBefore(LocalDate.now())) {
+
+                                mensalidade.setStatus(StatusMensalidade.ATRASADA);
+                        }
+
+                        mensalidade.setVencimento(input.vencimento());
+                }
+                if (input.valor() != null) {
+                        mensalidade.setValor(input.valor());
+                }
+                if (input.contato() != null) {
+                        mensalidade.setContato(input.contato());
+                }
+                repository.save(mensalidade);
+
+                return new MensalidadeResponse(mensalidade.getId(), mensalidade.getAluno(), mensalidade.getVencimento(),
+                                mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus());
+        }
 }
