@@ -1,217 +1,249 @@
 @if (homeService.estado$ | async; as estado) {
-<header class="topbar">
-  <a class="brand" routerLink="/home" aria-label="Academia Financeiro, página inicial">
-    <span>academia</span>
-  </a>
-  <div class="top-actions">
-    <button
-      class="notification-button"
-      (click)="notificationDropdownService.toggleNotificationDropdown(true)"
-    >
-      @if (estado.foraDaValidade.length > 0) {
-        <i class="bi bi-bell-fill"></i>
-      } @else {
-        <i class="bi bi-bell"></i>
-      }
-      <span class="notification-count">
-        @if (estado.foraDaValidade.length < 9) {
-          {{ estado.foraDaValidade.length }}
-        } @else {
-          9+
-        }
-      </span>
-    </button>
-    <app-notification-dropdown-component></app-notification-dropdown-component>
-  </div>
-</header>
-
-<main class="container">
-  <div class="intro">
-    <div>
-      <h1>Dashboard</h1>
-    </div>
-  </div>
-
-  @if (estado.erro) {
-    <div class="feedback error" role="alert">{{ estado.erro }}</div>
-  }
-  @if (estado.mensagem) {
-    <div class="feedback success" role="status">{{ estado.mensagem }}</div>
-  }
-
-  <section class="stats" aria-label="Resumo das mensalidades">
-    <article class="stat">
-      <div class="stat-heading">
-        <span class="stat-title">Mensalidades</span>
-      </div>
-      <strong>{{ estado.carregado ? estado.mensalidades.length : '—' }}</strong><small
-        >cadastradas no total</small
+  <header class="topbar">
+    <a class="brand" routerLink="/home" aria-label="Academia Financeiro, página inicial">
+      <span>academia</span>
+    </a>
+    <div class="top-actions">
+      <button
+        class="notification-button"
+        (click)="notificationDropdownService.toggleNotificationDropdown(true)"
       >
-    </article>
+        @if (estado.foraDaValidade.length > 0) {
+          <i class="bi bi-bell-fill"></i>
+        } @else {
+          <i class="bi bi-bell"></i>
+        }
+        <span class="notification-count">
+          @if (estado.foraDaValidade.length < 9) {
+            {{ estado.foraDaValidade.length }}
+          } @else {
+            9+
+          }
+        </span>
+      </button>
 
-    <article class="stat">
-      <div class="stat-heading">
-        <span class="stat-title">Mensalidades pendentes</span>
+      <div class="separator"></div>
+
+      <div class="profile">
+        <img
+          src="img/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3407.avif"
+          alt="Perfil do usuário"
+        />
+        <span class="profile-name">Usuário</span>
       </div>
-      <strong>{{
-        estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PENDENTE').length : '—'
-      }}</strong><small>cadastradas no total</small>
-    </article>
+      <app-notification-dropdown-component></app-notification-dropdown-component>
+    </div>
+  </header>
 
-    <article class="stat">
-      <div class="stat-heading">
-        <span class="stat-title">Mensalidades atrasadas</span>
+  <main class="container">
+    <div class="intro">
+      <div>
+        <h1>Dashboard</h1>
       </div>
-      <strong>{{
-        estado.carregado ? estado.mensalidades.filter((m) => m.status === 'ATRASADA').length : '—'
-      }}</strong><small>cadastradas no total</small>
-    </article>
+    </div>
 
-    <article class="stat">
-      <div class="stat-heading">
-        <span class="stat-title">Mensalidades pagas</span>
-      </div>
-      <strong>{{
-        estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PAGA').length : '—'
-      }}</strong><small>cadastradas no total</small>
-    </article>
-  </section>
+    @if (estado.erro) {
+      <div class="feedback error" role="alert">{{ estado.erro }}</div>
+    }
+    @if (estado.mensagem) {
+      <div class="feedback success" role="status">{{ estado.mensagem }}</div>
+    }
 
-  <div class="layout">
-    <section class="panel list-panel" aria-labelledby="mensalidades-title">
-      <div class="panel-heading">
-        <div>
-          <h2 id="mensalidades-title">Mensalidades</h2>
+    <section class="stats" aria-label="Resumo das mensalidades">
+      <article class="stat">
+        <div class="stat-heading">
+          <span class="stat-title">Mensalidades</span>
         </div>
-        <button
-          class="reload-button"
-          type="button"
-          (click)="atualizar()"
-          [disabled]="estado.carregando || estado.salvando"
+        <strong>{{ estado.carregado ? estado.mensalidades.length : '—' }}</strong><small
+          >cadastradas no total</small
         >
-          <i class="bi bi-arrow-repeat"></i>
-        </button>
-      </div>
-      @if (estado.carregando) {
-        <p class="empty" role="status">Carregando mensalidades...</p>
-      } @else if (!estado.carregado) {
-        <p class="empty">Os dados não estão disponíveis no momento.</p>
-      } @else if (estado.mensalidades.length === 0) {
-        <div class="empty">
-          <span class="empty-icon" aria-hidden="true">▤</span
-          ><strong>Nenhuma mensalidade cadastrada</strong>
-          <p>Adicione uma mensalidade para começar a acompanhar.</p>
-        </div>
-      } @else {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Aluno</th>
-                <th>Contato</th>
-                <th>Vencimento</th>
-                <th>Valor</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of estado.mensalidades; track item.id) {
-                <tr [id]="'mensalidade-' + item.id">
-                  <td class="student">
-                    {{ item.aluno }}
-                  </td>
-                  <td>{{ item.contato || '—' }}</td>
-                  <td>{{ item.vencimento | date: 'dd/MM/yyyy' }}</td>
-                  <td>{{ item.valor | currency: 'BRL' }}</td>
-                  <td>
-                    <span
-                      [class.paid]="item.status === 'PAGA'"
-                      [class.late]="item.status === 'ATRASADA'"
-                      [class.partial]="item.status === 'PENDENTE'"
-                    >
-                      <span class="span-dot"></span>
+      </article>
 
-                      {{ item.status || '—' }}</span
-                    >
-                  </td>
-                  <td>
-                    <div class="actions">
-                      <button type="button" (click)="toggleDropdown($event, item.id)">
-                        <i class="bi bi-three-dots-vertical"></i>
-                      </button>
+      <div class="separator"></div>
 
-                      <div class="dropdown-menu" [class.show]="estado.dropdownOpen === item.id">
-                        <button type="button" (click)="editar(item)">Editar</button>
-                        <button type="button" (click)="deletar(item.id)">Excluir</button>
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+      <article class="stat">
+        <div class="stat-heading">
+          <span class="stat-title">Pendentes</span>
         </div>
-      }
+        <strong>{{
+          estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PENDENTE').length : '—'
+        }}</strong><small>cadastradas no total</small>
+      </article>
+
+      <article class="stat">
+        <div class="stat-heading">
+          <span class="stat-title">Atrasadas</span>
+        </div>
+        <strong>{{
+          estado.carregado ? estado.mensalidades.filter((m) => m.status === 'ATRASADA').length : '—'
+        }}</strong><small>cadastradas no total</small>
+      </article>
+
+      <article class="stat">
+        <div class="stat-heading">
+          <span class="stat-title">Pagas</span>
+        </div>
+        <strong>{{
+          estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PAGA').length : '—'
+        }}</strong><small>cadastradas no total</small>
+      </article>
     </section>
 
-    <aside class="side">
-      <section class="panel form-panel" id="nova-mensalidade" aria-labelledby="nova-title">
-        <div class="form-heading">
+    <div class="layout">
+      <section class="panel list-panel" aria-labelledby="mensalidades-title">
+        <div class="panel-heading">
           <div>
-            <h2 id="nova-title">Adicionar cobrança</h2>
+            <h2 id="mensalidades-title">Mensalidades</h2>
+          </div>
+
+          <div class="actions-container">
+            <div class="search">
+              <i class="bi bi-search"></i>
+              <input
+                #busca
+                type="text"
+                placeholder="Buscar mensalidade"
+                [value]="estado.searchQuery"
+                (input)="searchMensalidade(busca.value)"
+              />
+            </div>
+
+            <button
+              class="reload-button"
+              type="button"
+              (click)="atualizar()"
+              [disabled]="estado.carregando || estado.salvando"
+            >
+              <i class="bi bi-arrow-repeat"></i>
+            </button>
           </div>
         </div>
-        <p class="muted">Preencha os dados para cadastrar uma mensalidade.</p>
-        <form [formGroup]="formulario" (ngSubmit)="criar()">
-          <label for="aluno">Nome do aluno</label
-          ><input
-            id="aluno"
-            formControlName="aluno"
-            maxlength="120"
-            placeholder="Ex.: Aluno exemplo"
-            required
-          />
-          <label for="contato">Contato</label>
-          <input
-            id="contato"
-            formControlName="contato"
-            maxlength="255"
-            placeholder="Ex.: (XX) 99999-9999"
-            mask="(00) 00000-0000"
-          />
+        @if (estado.carregando) {
+          <p class="empty" role="status">Carregando mensalidades...</p>
+        } @else if (!estado.carregado) {
+          <p class="empty">Os dados não estão disponíveis no momento.</p>
+        } @else if (estado.mensalidades.length === 0) {
+          <div class="empty">
+            <span class="empty-icon" aria-hidden="true">▤</span
+            ><strong>Nenhuma mensalidade cadastrada</strong>
+            <p>Adicione uma mensalidade para começar a acompanhar.</p>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>Contato</th>
+                  <th>Vencimento</th>
+                  <th>Valor</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of homeService.mensalidadesFiltradas$ | async; track item.id) {
+                  <tr [id]="'mensalidade-' + item.id">
+                    <td class="student">
+                      {{ item.aluno }}
+                    </td>
+                    <td>{{ item.contato || '—' }}</td>
+                    <td>{{ item.vencimento | date: 'dd/MM/yyyy' }}</td>
+                    <td>{{ item.valor | currency: 'BRL' }}</td>
+                    <td>
+                      <span
+                        [class.paid]="item.status === 'PAGA'"
+                        [class.late]="item.status === 'ATRASADA'"
+                        [class.partial]="item.status === 'PENDENTE'"
+                      >
+                        <span class="span-dot"></span>
 
-          <label for="vencimento">Data de vencimento</label
-          ><input id="vencimento" type="date" formControlName="vencimento" required />
-          <label for="valor">Valor (R$)</label
-          ><input
-            id="valor"
-            type="text"
-            inputmode="decimal"
-            formControlName="valor"
-            mask="separator.2"
-            thousandSeparator="."
-            decimalMarker=","
-            prefix="R$ "
-            placeholder="R$ 0,00"
-            [dropSpecialCharacters]="true"
-            [outputTransformFn]="valorNumerico"
-            required
-          />
-          @if (
-            formulario.touched && (formulario.invalid || !formulario.controls.aluno.value.trim())
-          ) {
-            <p class="validation">Preencha todos os campos corretamente.</p>
-          }
-          <button class="primary-button submit" type="submit" [disabled]="estado.salvando">
-            <p>Cadastrar mensalidade</p>
-          </button>
-        </form>
+                        {{ item.status || '—' }}</span
+                      >
+                    </td>
+                    <td>
+                      <div class="actions">
+                        <button
+                          type="button"
+                          data-mensalidade-dropdown
+                          aria-label="Ações da mensalidade"
+                          [attr.aria-expanded]="estado.dropdownOpen === item.id"
+                          (click)="toggleDropdown(item.id)"
+                        >
+                          <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+
+                        <div class="dropdown-menu" [class.show]="estado.dropdownOpen === item.id">
+                          <button type="button" (click)="editar(item)">Editar</button>
+                          <button type="button" (click)="deletar(item.id)">Excluir</button>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       </section>
-    </aside>
-  </div>
-</main>
 
-<app-modal-edit-component></app-modal-edit-component>
-<app-delete-component></app-delete-component>
+      <aside class="side">
+        <section class="panel form-panel" id="nova-mensalidade" aria-labelledby="nova-title">
+          <div class="form-heading">
+            <div>
+              <h2 id="nova-title">Adicionar cobrança</h2>
+            </div>
+          </div>
+          <p class="muted">Preencha os dados para cadastrar uma mensalidade.</p>
+          <form [formGroup]="formulario" (ngSubmit)="criar()">
+            <label for="aluno">Nome do aluno</label
+            ><input
+              id="aluno"
+              formControlName="aluno"
+              maxlength="120"
+              placeholder="Ex.: Aluno exemplo"
+              required
+            />
+            <label for="contato">Contato</label>
+            <input
+              id="contato"
+              formControlName="contato"
+              maxlength="255"
+              placeholder="Ex.: (XX) 99999-9999"
+              mask="(00) 00000-0000"
+            />
+
+            <label for="vencimento">Data de vencimento</label
+            ><input id="vencimento" type="date" formControlName="vencimento" required />
+            <label for="valor">Valor (R$)</label
+            ><input
+              id="valor"
+              type="text"
+              inputmode="decimal"
+              formControlName="valor"
+              mask="separator.2"
+              thousandSeparator="."
+              decimalMarker=","
+              prefix="R$ "
+              placeholder="R$ 0,00"
+              [dropSpecialCharacters]="true"
+              [outputTransformFn]="valorNumerico"
+              required
+            />
+            @if (
+              formulario.touched && (formulario.invalid || !formulario.controls.aluno.value.trim())
+            ) {
+              <p class="validation">Preencha todos os campos corretamente.</p>
+            }
+            <button class="primary-button submit" type="submit" [disabled]="estado.salvando">
+              <p>Cadastrar mensalidade</p>
+            </button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <app-modal-edit-component></app-modal-edit-component>
+  <app-delete-component></app-delete-component>
 }

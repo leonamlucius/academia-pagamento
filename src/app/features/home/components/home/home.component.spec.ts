@@ -61,6 +61,41 @@ describe('Dashboard', () => {
     http.verify();
   });
 
+  it('fecha o menu ao clicar na tela ou em uma ação e alterna entre mensalidades', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/mensalidades').flush([
+      { id: 1, aluno: 'Aluno 1', contato: null, vencimento: '2026-12-10', valor: 100, status: 'PENDENTE' },
+      { id: 2, aluno: 'Aluno 2', contato: null, vencimento: '2026-12-10', valor: 100, status: 'PENDENTE' },
+    ]);
+    fixture.detectChanges();
+    http.expectOne('/api/mensalidades/fora-da-validade').flush([]);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const botoes = element.querySelectorAll<HTMLButtonElement>('[data-mensalidade-dropdown]');
+    const menus = element.querySelectorAll<HTMLElement>('.dropdown-menu');
+    botoes[0].click();
+    fixture.detectChanges();
+    expect(menus[0].classList.contains('show')).toBe(true);
+
+    botoes[1].querySelector('i')!.click();
+    fixture.detectChanges();
+    expect(menus[0].classList.contains('show')).toBe(false);
+    expect(menus[1].classList.contains('show')).toBe(true);
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(menus[1].classList.contains('show')).toBe(false);
+
+    botoes[0].click();
+    fixture.detectChanges();
+    menus[0].querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(menus[0].classList.contains('show')).toBe(false);
+    expect(element.querySelector('#edit-aluno')).not.toBeNull();
+    http.verify();
+  });
+
   it('cadastra uma mensalidade e atualiza a lista', () => {
     const fixture = TestBed.createComponent(HomeComponent);
     const http = TestBed.inject(HttpTestingController);

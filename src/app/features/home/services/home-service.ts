@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap, map } from 'rxjs';
 
 export interface Mensalidade {
   id: number;
@@ -27,6 +27,7 @@ interface EstadoHome {
   salvando: boolean;
   erro: string;
   mensagem: string;
+  searchQuery: string;
 }
 
 function estadoInicial(): EstadoHome {
@@ -39,6 +40,7 @@ function estadoInicial(): EstadoHome {
     salvando: false,
     erro: '',
     mensagem: '',
+    searchQuery: '',
   };
 }
 
@@ -56,6 +58,12 @@ export class HomeService {
   public mensalidadeForaDaValidade$ = this.mensalidadeForaDaValidadeSubject.asObservable();
   public readonly estado$ = this.estadoSubject.asObservable();
 
+  public readonly mensalidadesFiltradas$ = this.estado$.pipe(
+    map(({ mensalidades, searchQuery }) => {
+      const busca = searchQuery.trim().toLocaleLowerCase('pt-BR');
+      return mensalidades.filter((item) => item.aluno.toLocaleLowerCase('pt-BR').includes(busca));
+    }),
+  );
   public get estadoAtual(): Readonly<EstadoHome> {
     return this.estadoSubject.value;
   }
@@ -99,12 +107,12 @@ export class HomeService {
   }
 
   public getAllForaDaValidade(): Observable<Mensalidade[]> {
-    return this.http
-      .get<Mensalidade[]>(`${this.url}/fora-da-validade`)
-      .pipe(tap((mensalidades) => {
+    return this.http.get<Mensalidade[]>(`${this.url}/fora-da-validade`).pipe(
+      tap((mensalidades) => {
         this.mensalidadeForaDaValidadeSubject.next(mensalidades);
         this.atualizarEstado({ foraDaValidade: mensalidades });
-      }));
+      }),
+    );
   }
 
   public delete(id: number): Observable<void> {

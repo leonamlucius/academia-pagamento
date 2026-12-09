@@ -28,6 +28,7 @@ import { DeleteComponent } from '../../components/delete-component/delete-compon
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:click)': 'fecharDropdown($event)' },
 })
 export class HomeComponent implements OnInit {
   protected readonly homeService = inject(HomeService);
@@ -98,10 +99,19 @@ export class HomeComponent implements OnInit {
     
   }
 
-  public toggleDropdown(event: Event, id: number): void {
+  public toggleDropdown(id: number): void {
     this.homeService.atualizarEstado({
       dropdownOpen: this.homeService.estadoAtual.dropdownOpen === id ? 0 : id,
     });
+  }
+
+  public fecharDropdown(event: MouseEvent): void {
+    if (
+      this.homeService.estadoAtual.dropdownOpen !== 0 &&
+      !(event.target instanceof Element && event.target.closest('[data-mensalidade-dropdown]'))
+    ) {
+      this.homeService.atualizarEstado({ dropdownOpen: 0 });
+    }
   }
   protected atualizar(): void {
     this.homeService.atualizar();
@@ -138,5 +148,9 @@ export class HomeComponent implements OnInit {
           ? 'Confira os dados: informe aluno, vencimento e valor positivo com até duas casas decimais.'
           : 'Não foi possível confirmar a operação. Atualize a lista antes de tentar novamente.',
     });
+  }
+
+  public searchMensalidade(query: string): void {
+    this.homeService.atualizarEstado({ searchQuery: query });
   }
 }
