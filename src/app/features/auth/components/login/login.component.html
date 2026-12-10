@@ -6,22 +6,16 @@
       <p class="intro">Seu espaço para cuidar do financeiro da academia.</p>
       <form aria-label="Prévia do formulário de acesso">
         <label for="email">E-mail</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="seu@email.com"
-          autocomplete="username"
-          disabled
-        />
+        <input id="email" #email type="email" placeholder="seu@email.com" autocomplete="username" />
         <label for="senha">Senha</label>
         <input
           id="senha"
+          #senha
           type="password"
           placeholder="Sua senha"
           autocomplete="current-password"
-          disabled
         />
-        <button type="button" disabled>
+        <button type="button" (click)="login({ email: email.value, password: senha.value })">
           Entrar na plataforma <span aria-hidden="true">→</span>
         </button>
       </form>
