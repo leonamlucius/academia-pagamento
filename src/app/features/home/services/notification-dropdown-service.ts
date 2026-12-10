@@ -12,11 +12,15 @@ export class NotificationDropdownService {
   private mensalidadeScrollSubject = new BehaviorSubject<Number>(0);
 
   public mensalidadeScroll$ = this.mensalidadeScrollSubject.asObservable();
-  public toggleNotificationDropdown(show: boolean): void {
+  public toggleNotificationDropdown(): void {
     this.showNotificationDropdownSubject.next(!this.showNotificationDropdownSubject.getValue());
   }
 
   public setMensalidadeScroll(id: number): void {
     this.mensalidadeScrollSubject.next(id);
+  }
+
+  public closeNotificationDropdown(): void {
+    this.showNotificationDropdownSubject.next(false);
   }
 }

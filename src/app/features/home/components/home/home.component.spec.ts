@@ -1,10 +1,16 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEnvironmentNgxMask } from 'ngx-mask';
+import { isObservable } from 'rxjs';
+import { vi } from 'vitest';
 import { HomeComponent } from './home.component';
 import { HomeService } from '../../services/home-service';
+import { loginGuard } from '../../../../core/guards/login-guard';
+import { LoginComponent } from '../../../auth/components/login/login.component';
+import { environment } from '../../../../../environments/environment.development';
 
 describe('Dashboard', () => {
   beforeEach(() => {
@@ -12,6 +18,43 @@ describe('Dashboard', () => {
       imports: [HomeComponent],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideEnvironmentNgxMask()],
     });
+
+  });
+
+  it('faz logout pelo guard antes de abrir o login', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'home', component: HomeComponent, canDeactivate: [loginGuard] },
+          { path: 'login', component: LoginComponent },
+        ]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideEnvironmentNgxMask(),
+      ],
+    });
+
+    const harness = await RouterTestingHarness.create('/home');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/mensalidades').flush([]);
+    http.expectOne('/api/mensalidades/fora-da-validade').flush([]);
+    harness.detectChanges();
+
+    const element = harness.routeNativeElement as HTMLElement;
+    element.querySelector<HTMLButtonElement>('.profile-menu-toggle')!.click();
+    harness.detectChanges();
+    element.querySelector<HTMLAnchorElement>('.profile-menu-dropdown a')!.click();
+
+    let logout = http.match(`${environment.apiUrl}/users/logout`);
+    await vi.waitFor(() => {
+      if (logout.length === 0) logout = http.match(`${environment.apiUrl}/users/logout`);
+      expect(logout.length).toBe(1);
+    });
+    expect(TestBed.inject(Router).url).toBe('/home');
+    logout[0].flush(null, { status: 204, statusText: 'No Content' });
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
+    http.verify();
   });
 
   it('exibe mensalidades cadastradas', () => {
@@ -58,6 +101,96 @@ describe('Dashboard', () => {
 
     expect(element.querySelector<HTMLInputElement>('#edit-aluno')?.value).toBe('Aluno teste');
     expect(element.querySelector<HTMLInputElement>('#edit-valor')?.value).toBe('R$ 100');
+    http.verify();
+  });
+
+  it('fecha o menu ao clicar na tela ou em uma ação e alterna entre mensalidades', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/mensalidades').flush([
+      { id: 1, aluno: 'Aluno 1', contato: null, vencimento: '2026-12-10', valor: 100, status: 'PENDENTE' },
+      { id: 2, aluno: 'Aluno 2', contato: null, vencimento: '2026-12-10', valor: 100, status: 'PENDENTE' },
+    ]);
+    fixture.detectChanges();
+    http.expectOne('/api/mensalidades/fora-da-validade').flush([]);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const botoes = element.querySelectorAll<HTMLButtonElement>('[data-mensalidade-dropdown]');
+    const menus = element.querySelectorAll<HTMLElement>('.dropdown-menu');
+    botoes[0].click();
+    fixture.detectChanges();
+    expect(menus[0].classList.contains('show')).toBe(true);
+
+    botoes[1].querySelector('i')!.click();
+    fixture.detectChanges();
+    expect(menus[0].classList.contains('show')).toBe(false);
+    expect(menus[1].classList.contains('show')).toBe(true);
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(menus[1].classList.contains('show')).toBe(false);
+
+    botoes[0].click();
+    fixture.detectChanges();
+    menus[0].querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+    expect(menus[0].classList.contains('show')).toBe(false);
+    expect(element.querySelector('#edit-aluno')).not.toBeNull();
+    http.verify();
+  });
+
+  it('abre e fecha o menu de perfil e oferece a saída', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/mensalidades').flush([]);
+    fixture.detectChanges();
+    http.expectOne('/api/mensalidades/fora-da-validade').flush([]);
+
+    const element = fixture.nativeElement as HTMLElement;
+    const botao = element.querySelector<HTMLButtonElement>('.profile-menu-toggle')!;
+    expect(botao.getAttribute('aria-expanded')).toBe('false');
+    botao.click();
+    fixture.detectChanges();
+    expect(botao.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector<HTMLAnchorElement>('.profile-menu-dropdown a')?.getAttribute('href')).toBe('/login');
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.profile-menu-dropdown')).toBeNull();
+
+    botao.click();
+    fixture.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(element.querySelector('.profile-menu-dropdown')).toBeNull();
+    http.verify();
+  });
+
+  it('só permite sair da home após o logout responder com sucesso', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/mensalidades').flush([]);
+    const router = TestBed.inject(Router);
+    const verificarSaida = () => TestBed.runInInjectionContext(() =>
+      loginGuard(fixture.componentInstance, router.routerState.root.snapshot, router.routerState.snapshot, router.routerState.snapshot),
+    );
+
+    const falha = verificarSaida();
+    if (!isObservable(falha)) throw new Error('O guard deve aguardar o logout');
+    let permitiuSaida: boolean | undefined;
+    falha.subscribe((resultado) => { permitiuSaida = resultado === true; });
+    http.expectOne(`${environment.apiUrl}/users/logout`).flush('Erro', { status: 500, statusText: 'Erro' });
+    expect(permitiuSaida).toBe(false);
+    expect(TestBed.inject(HomeService).estadoAtual.erro).toContain('Não foi possível sair');
+
+    const sucesso = verificarSaida();
+    if (!isObservable(sucesso)) throw new Error('O guard deve aguardar o logout');
+    sucesso.subscribe((resultado) => { permitiuSaida = resultado === true; });
+    const logout = http.expectOne(`${environment.apiUrl}/users/logout`);
+    expect(logout.request.method).toBe('POST');
+    expect(logout.request.withCredentials).toBe(true);
+    logout.flush(null, { status: 204, statusText: 'No Content' });
+    expect(permitiuSaida).toBe(true);
     http.verify();
   });
 

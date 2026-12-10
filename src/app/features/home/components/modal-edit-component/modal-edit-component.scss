@@ -51,6 +51,11 @@ label {
   font-weight: 600;
   margin-top: 6px;
 }
+label::after {
+  content: '*';
+  color: #fb5237;
+  margin-left: 4px;
+}
 
 input {
   width: 100%;
@@ -59,10 +64,6 @@ input {
   border-radius: 7px;
 }
 
-.formulario p {
-  color: #53665b;
-  font-size: 12px;
-}
 .modal-footer {
   display: flex;
   justify-content: flex-end;

@@ -8,116 +8,11 @@
   background: #fafbf8;
   width: 100%;
 }
-.welcome {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 42px 10%;
-  background: #193e30;
-  color: #fff;
-  overflow: hidden;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  color: inherit;
-  text-decoration: none;
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.brand small {
-  display: block;
-  color: #bbd2c2;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  font-weight: 500;
-}
-.brand-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: #f4f8ef;
-  color: #193e30;
-  font-size: 23px;
-}
-.brand-mark span {
-  color: #6c9e5e;
-}
-.welcome-content {
-  max-width: 490px;
-  padding: 65px 0;
-}
 .eyebrow {
-  color: #6a986a;
+  color: #fb5237;
   font-size: 10px;
   letter-spacing: 0.14em;
   font-weight: 800;
-}
-.welcome .eyebrow {
-  color: #c6eaa6;
-}
-h2 {
-  font-size: clamp(36px, 4vw, 58px);
-  letter-spacing: -0.055em;
-  line-height: 1.12;
-  margin: 22px 0;
-}
-h2 em {
-  color: #b7dc95;
-  font-style: normal;
-}
-.welcome-content > p:not(.eyebrow) {
-  color: #c5d6ca;
-  max-width: 380px;
-  font-size: 15px;
-  line-height: 1.8;
-}
-.welcome-card {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  max-width: 360px;
-  margin-top: 50px;
-  border: 1px solid #527360;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  padding: 16px;
-}
-.card-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  color: #c0e79d;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 23px;
-}
-.welcome-card div {
-  display: grid;
-  gap: 4px;
-}
-.welcome-card strong {
-  font-size: 13px;
-}
-.welcome-card div span {
-  color: #c5d6ca;
-  font-size: 12px;
-}
-.welcome-footer {
-  color: #b5cbbb;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-}
-.welcome-footer span {
-  margin: 0 5px;
 }
 .form-side {
   width: 100%;
@@ -126,15 +21,6 @@ h2 em {
   align-items: center;
   justify-content: center;
   padding: 48px 10%;
-}
-.back {
-  color: #60766a;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 700;
-}
-.back span {
-  margin-right: 8px;
 }
 .form-content {
   width: 100%;
@@ -151,19 +37,6 @@ h1 {
   color: #697c70;
   font-size: 14px;
   line-height: 1.6;
-}
-.notice {
-  margin: 28px 0;
-  padding: 14px 16px;
-  color: #536d50;
-  background: #edf5e9;
-  border: 1px solid #d9e8d2;
-  border-radius: 8px;
-  font-size: 12px;
-  line-height: 1.6;
-}
-.notice strong {
-  color: #35573b;
 }
 form {
   display: grid;
@@ -183,6 +56,12 @@ input {
   background: #f3f5f1;
   color: #536a5b;
 }
+
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f3f5f1 inset;
+  -webkit-text-fill-color: #536a5b;
+}
 input::placeholder {
   color: #73847a;
 }
@@ -193,47 +72,49 @@ button {
   padding: 16px;
   border: 0;
   border-radius: 8px;
-  background: #1c4935;
+  background: #fb5237;
   color: white;
   font-size: 13px;
   font-weight: 750;
 }
+
 button:disabled {
   cursor: not-allowed;
   opacity: 0.7;
 }
-.form-footer {
-  color: #738279;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 25px;
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #f3f5f1;
+  border-radius: 8px;
+  border: 1px solid #d7e1d7;
 }
-.form-footer a {
-  color: #315d3c;
-  font-weight: 700;
+
+.password-wrapper button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #fb5237;
+  width: 24px;
+  font-size: 16px;
 }
-.bottom-note {
-  color: #7a8a7f;
-  font-size: 11px;
+
+.password-wrapper input {
+  border: none;
+  background: none !important;
+}
+
+.password-wrapper input:focus {
+  outline: none;
 }
 @media (max-width: 760px) {
   .login-page {
     grid-template-columns: 1fr;
-  }
-  .welcome {
-    padding: 25px 6%;
-  }
-  .welcome-content {
-    padding: 45px 0 20px;
-  }
-  .welcome-content h2 {
-    font-size: 36px;
-  }
-  .welcome-card {
-    margin-top: 24px;
-  }
-  .welcome-footer {
-    display: none;
   }
   .form-side {
     min-height: 600px;
