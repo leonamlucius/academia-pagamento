@@ -16,6 +16,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
 import java.time.Duration;
+
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -64,6 +66,7 @@ public class UserController {
                                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                                 .body(usuario);
         }
+        
 
         @PostMapping("/logout")
         public ResponseEntity<Void> logout() {
@@ -78,6 +81,11 @@ public class UserController {
                 return ResponseEntity.noContent()
                                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                                 .build();
+        }
+
+        @GetMapping("/jwtTest")
+        public ResponseEntity<Boolean> jwtTest() {
+                return ResponseEntity.ok(true);
         }
 
 }

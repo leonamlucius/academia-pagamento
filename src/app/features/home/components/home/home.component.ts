@@ -11,6 +11,7 @@ import { ModalEditComponent } from '../modal-edit-component/modal-edit-component
 import { ModalEditService } from '../../services/modal-edit-service';
 import { DeleteService } from '../../services/delete-service';
 import { DeleteComponent } from '../../components/delete-component/delete-component';
+import { AuthService } from '../../../auth/services/auth-service';
 
 @Component({
   selector: 'app-home',
@@ -28,13 +29,20 @@ import { DeleteComponent } from '../../components/delete-component/delete-compon
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:click)': 'fecharDropdown($event)' },
+  host: {
+    '(document:click)': 'fecharDropdown($event)',
+    '(document:keydown.escape)': 'profileMenuOpen = false',
+  },
 })
 export class HomeComponent implements OnInit {
   protected readonly homeService = inject(HomeService);
   protected readonly notificationDropdownService = inject(NotificationDropdownService);
   protected readonly modalEditService = inject(ModalEditService);
   protected readonly deleteService = inject(DeleteService);
+  protected readonly authService = inject(AuthService);
+  protected profileMenuOpen = false;
+
+  public name = '';
 
   protected readonly formulario = new FormGroup({
     aluno: new FormControl('', {
@@ -96,7 +104,6 @@ export class HomeComponent implements OnInit {
   public deletar(id: number): void {
     this.deleteService.setDeleteId(id);
     this.deleteService.toggleShow();
-    
   }
 
   public toggleDropdown(id: number): void {
@@ -105,7 +112,17 @@ export class HomeComponent implements OnInit {
     });
   }
 
+  public toggleProfileMenu(): void {
+    if (this.notificationDropdownService.showNotificationDropdown$) {
+      this.notificationDropdownService.closeNotificationDropdown();
+    }
+    this.profileMenuOpen = !this.profileMenuOpen;
+  }
+
   public fecharDropdown(event: MouseEvent): void {
+    if (!(event.target instanceof Element && event.target.closest('[data-profile-menu]'))) {
+      this.profileMenuOpen = false;
+    }
     if (
       this.homeService.estadoAtual.dropdownOpen !== 0 &&
       !(event.target instanceof Element && event.target.closest('[data-mensalidade-dropdown]'))

@@ -6,7 +6,7 @@
     <div class="top-actions">
       <button
         class="notification-button"
-        (click)="notificationDropdownService.toggleNotificationDropdown(true)"
+        (click)="notificationDropdownService.toggleNotificationDropdown()"
       >
         @if (estado.foraDaValidade.length > 0) {
           <i class="bi bi-bell-fill"></i>
@@ -29,7 +29,28 @@
           src="img/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3407.avif"
           alt="Perfil do usuário"
         />
-        <span class="profile-name">Usuário</span>
+        <span class="profile-name">{{ (authService.name$ | async) || 'Usuário' }}</span>
+
+        <div class="profile-menu" data-profile-menu>
+          <button
+            type="button"
+            class="profile-menu-toggle"
+            aria-label="Abrir menu do perfil"
+            aria-controls="profile-menu"
+            [attr.aria-expanded]="profileMenuOpen"
+            (click)="toggleProfileMenu()"
+          >
+            <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+          </button>
+          @if (profileMenuOpen) {
+            <div class="profile-menu-dropdown" id="profile-menu">
+              <a routerLink="/login" (click)="profileMenuOpen = false">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                Sair
+              </a>
+            </div>
+          }
+        </div>
       </div>
       <app-notification-dropdown-component></app-notification-dropdown-component>
     </div>
