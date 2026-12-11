@@ -6,8 +6,8 @@ import { HomeService } from '../../services/home-service';
 @Component({
   selector: 'app-delete-component',
   imports: [AsyncPipe],
-  templateUrl: './delete-component.html',
-  styleUrls: ['./delete-component.scss'],
+  templateUrl: './delete.component.html',
+  styleUrls: ['./delete.component.scss'],
 })
 export class DeleteComponent {
   constructor(

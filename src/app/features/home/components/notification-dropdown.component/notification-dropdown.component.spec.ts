@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NotificationDropdownComponent } from './notification-dropdown-component';
+import { NotificationDropdownComponent } from './notification-dropdown.component';
 
 describe('NotificationDropdownComponent', () => {
   let component: NotificationDropdownComponent;

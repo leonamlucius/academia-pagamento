@@ -10,8 +10,8 @@ import { HomeService } from '../../services/home-service';
 @Component({
   selector: 'app-modal-edit-component',
   imports: [AsyncPipe, ReactiveFormsModule, NgxMaskDirective],
-  templateUrl: './modal-edit-component.html',
-  styleUrl: './modal-edit-component.scss',
+  templateUrl: './modal-edit.component.html',
+  styleUrls: ['./modal-edit.component.scss']  ,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalEditComponent {

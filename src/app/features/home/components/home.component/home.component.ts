@@ -6,12 +6,13 @@ import { RouterLink } from '@angular/router';
 import { NgxMaskDirective } from 'ngx-mask';
 import { HomeService, Mensalidade } from '../../services/home-service';
 import { NotificationDropdownService } from '../../services/notification-dropdown-service';
-import { NotificationDropdownComponent } from '../notification-dropdown-component/notification-dropdown-component';
-import { ModalEditComponent } from '../modal-edit-component/modal-edit-component';
+import { NotificationDropdownComponent } from '../notification-dropdown.component/notification-dropdown.component';
+import { ModalEditComponent } from '../modal-edit.component/modal-edit.component';
 import { ModalEditService } from '../../services/modal-edit-service';
 import { DeleteService } from '../../services/delete-service';
-import { DeleteComponent } from '../../components/delete-component/delete-component';
+import { DeleteComponent } from '../delete.component/delete.component';
 import { AuthService } from '../../../auth/services/auth-service';
+import { FooterComponent } from '../../../../core/component/footer.component/footer.component';
 
 @Component({
   selector: 'app-home',
@@ -25,6 +26,7 @@ import { AuthService } from '../../../auth/services/auth-service';
     NotificationDropdownComponent,
     ModalEditComponent,
     DeleteComponent,
+    FooterComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
@@ -42,6 +44,39 @@ export class HomeComponent implements OnInit {
   protected readonly authService = inject(AuthService);
   protected profileMenuOpen = false;
 
+  public stats = [
+    {
+      title: 'Mensalidades',
+      value: `mensalidade`,
+      icon: 'bi bi-person-arms-up',
+      color: '#abc9a5',
+      fontColor: '#3f5a3a',
+    },
+
+    {
+      title: 'Pendentes',
+      value: `pendente`,
+      icon: 'bi bi-hourglass-split',
+      color: '#ebb93c',
+      fontColor: '#8a6100',
+    },
+
+    {
+      title: 'Atrasadas',
+      value: `atrasada`,
+      icon: 'bi bi-alarm-fill',
+      color: '#e65959',
+      fontColor: '#570d0d',
+    },
+
+    {
+      title: 'Pagas',
+      value: `paga`,
+      icon: 'bi bi-check-circle-fill',
+      color: '#3eac6a',
+      fontColor: '#12532c',
+    },
+  ];
   public name = '';
 
   protected readonly formulario = new FormGroup({
@@ -85,6 +120,16 @@ export class HomeComponent implements OnInit {
       },
     });
   }
+  public countStats = (value: string): number => {
+    const estado = this.homeService.estadoAtual;
+    if (!estado.carregado) {
+      return 0;
+    }
+    if (value === 'mensalidade') {
+      return estado.mensalidades.length;
+    }
+    return estado.mensalidades.filter((m) => m.status === value.toUpperCase()).length;
+  };
   protected readonly valorNumerico = (valor: unknown): number | null => {
     if (typeof valor === 'number') {
       return Number.isFinite(valor) ? valor : null;

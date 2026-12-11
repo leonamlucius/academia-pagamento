@@ -7,8 +7,8 @@ import { BehaviorSubject } from 'rxjs';
 @Component({
   selector: 'app-notification-dropdown-component',
   imports: [AsyncPipe],
-  templateUrl: './notification-dropdown-component.html',
-  styleUrls: ['./notification-dropdown-component.scss'],
+  templateUrl: './notification-dropdown.component.html',
+  styleUrls: ['./notification-dropdown.component.scss'],
 })
 export class NotificationDropdownComponent {
   constructor(

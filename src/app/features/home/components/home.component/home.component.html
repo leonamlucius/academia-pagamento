@@ -1,7 +1,7 @@
 @if (homeService.estado$ | async; as estado) {
   <header class="topbar">
     <a class="brand" routerLink="/home" aria-label="Academia Financeiro, página inicial">
-      <span>academia</span>
+      <img class="logo" src="img/logo-svg.svg" alt="logo-acadpro" />
     </a>
     <div class="top-actions">
       <button
@@ -71,43 +71,18 @@
     }
 
     <section class="stats" aria-label="Resumo das mensalidades">
-      <article class="stat">
-        <div class="stat-heading">
-          <span class="stat-title">Mensalidades</span>
-        </div>
-        <strong>{{ estado.carregado ? estado.mensalidades.length : '—' }}</strong><small
-          >cadastradas no total</small
-        >
-      </article>
+      @for (stat of stats; track stat.title) {
+        <article class="stat">
+          <div class="stat-heading">
+            <span class="stat-title">{{ stat.title }}</span>
+          </div>
+          <strong [innerHTML]="countStats(stat.value)"></strong><small>cadastradas no total</small>
 
-      <div class="separator"></div>
-
-      <article class="stat">
-        <div class="stat-heading">
-          <span class="stat-title">Pendentes</span>
-        </div>
-        <strong>{{
-          estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PENDENTE').length : '—'
-        }}</strong><small>cadastradas no total</small>
-      </article>
-
-      <article class="stat">
-        <div class="stat-heading">
-          <span class="stat-title">Atrasadas</span>
-        </div>
-        <strong>{{
-          estado.carregado ? estado.mensalidades.filter((m) => m.status === 'ATRASADA').length : '—'
-        }}</strong><small>cadastradas no total</small>
-      </article>
-
-      <article class="stat">
-        <div class="stat-heading">
-          <span class="stat-title">Pagas</span>
-        </div>
-        <strong>{{
-          estado.carregado ? estado.mensalidades.filter((m) => m.status === 'PAGA').length : '—'
-        }}</strong><small>cadastradas no total</small>
-      </article>
+          <div class="icon" [style.background]="stat.color" [style.borderColor]="stat.color">
+            <i class="{{ stat.icon }}" [style.color]="stat.fontColor"></i>
+          </div>
+        </article>
+      }
     </section>
 
     <div class="layout">
@@ -264,7 +239,7 @@
       </aside>
     </div>
   </main>
-
+  <app-footer-component></app-footer-component>
   <app-modal-edit-component></app-modal-edit-component>
   <app-delete-component></app-delete-component>
 }
