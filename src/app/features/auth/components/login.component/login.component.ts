@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
+import { FooterComponent } from '../../../../core/component/footer.component/footer.component';
 
 @Component({
   selector: 'app-login',
-  imports: [RouterLink],
+  imports: [RouterLink, FooterComponent],
   providers: [],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],

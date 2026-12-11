@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideEnvironmentNgxMask } from 'ngx-mask';
 
-import { ModalEditComponent } from './modal-edit-component';
+import { ModalEditComponent } from './modal-edit.component';
 import { ModalEditService } from '../../services/modal-edit-service';
 
 describe('ModalEditComponent', () => {
@@ -21,7 +21,12 @@ describe('ModalEditComponent', () => {
   it('preenche e atualiza os campos com a mensalidade selecionada', () => {
     const service = TestBed.inject(ModalEditService);
     service.setMensalidade({
-      id: 1, aluno: 'Aluno teste', contato: null, vencimento: '2026-12-10', valor: 100, status: 'PENDENTE',
+      id: 1,
+      aluno: 'Aluno teste',
+      contato: null,
+      vencimento: '2026-12-10',
+      valor: 100,
+      status: 'PENDENTE',
     });
     service.toggleModal();
     fixture.detectChanges();
@@ -37,7 +42,12 @@ describe('ModalEditComponent', () => {
     aluno.dispatchEvent(new Event('input'));
 
     service.setMensalidade({
-      id: 2, aluno: 'Outro aluno', contato: '11999999999', vencimento: '2026-12-20', valor: 75, status: null,
+      id: 2,
+      aluno: 'Outro aluno',
+      contato: '11999999999',
+      vencimento: '2026-12-20',
+      valor: 75,
+      status: null,
     });
     fixture.detectChanges();
     expect(element.querySelector<HTMLInputElement>('#edit-aluno')?.value).toBe('Outro aluno');
