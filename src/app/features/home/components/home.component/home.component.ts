@@ -12,7 +12,6 @@ import { ModalEditService } from '../../services/modal-edit-service';
 import { DeleteService } from '../../services/delete-service';
 import { DeleteComponent } from '../delete.component/delete.component';
 import { AuthService } from '../../../auth/services/auth-service';
-import { FooterComponent } from '../../../../core/component/footer.component/footer.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -27,7 +26,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     NotificationDropdownComponent,
     ModalEditComponent,
     DeleteComponent,
-    FooterComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
@@ -158,13 +156,6 @@ export class HomeComponent implements OnInit {
     this.homeService.atualizarEstado({
       dropdownOpen: this.homeService.estadoAtual.dropdownOpen === id ? 0 : id,
     });
-  }
-
-  public toggleProfileMenu(): void {
-    if (this.notificationDropdownService.showNotificationDropdown$) {
-      this.notificationDropdownService.closeNotificationDropdown();
-    }
-    this.profileMenuOpen = !this.profileMenuOpen;
   }
 
   public fecharDropdown(event: MouseEvent): void {
