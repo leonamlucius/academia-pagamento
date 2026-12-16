@@ -1,6 +1,6 @@
 import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgxMaskDirective } from 'ngx-mask';
@@ -13,6 +13,7 @@ import { DeleteService } from '../../services/delete-service';
 import { DeleteComponent } from '../delete.component/delete.component';
 import { AuthService } from '../../../auth/services/auth-service';
 import { FooterComponent } from '../../../../core/component/footer.component/footer.component';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-home',
@@ -43,6 +44,8 @@ export class HomeComponent implements OnInit {
   protected readonly deleteService = inject(DeleteService);
   protected readonly authService = inject(AuthService);
   protected profileMenuOpen = false;
+
+  private readonly destroyRef = inject(DestroyRef);
 
   public stats = [
     {

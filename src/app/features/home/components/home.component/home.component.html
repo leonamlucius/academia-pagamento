@@ -74,9 +74,9 @@
       @for (stat of stats; track stat.title) {
         <article class="stat">
           <div class="stat-heading">
-            <span class="stat-title">{{ stat.title }}</span>
+            <span class="stat-title" [style.color]="stat.color">{{ stat.title }}</span>
           </div>
-          <strong [innerHTML]="countStats(stat.value)"></strong><small>cadastradas no total</small>
+          <strong [innerHTML]="countStats(stat.value)" ></strong><small>cadastradas no total</small>
 
           <div class="icon" [style.background]="stat.color" [style.borderColor]="stat.color">
             <i class="{{ stat.icon }}" [style.color]="stat.fontColor"></i>
