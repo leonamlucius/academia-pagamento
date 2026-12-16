@@ -1,61 +1,4 @@
 @if (homeService.estado$ | async; as estado) {
-  <header class="topbar">
-    <a class="brand" routerLink="/home" aria-label="Academia Financeiro, página inicial">
-      <img class="logo" src="img/logo-svg.svg" alt="logo-acadpro" />
-    </a>
-    <div class="top-actions">
-      <button
-        class="notification-button"
-        (click)="notificationDropdownService.toggleNotificationDropdown()"
-      >
-        @if (estado.foraDaValidade.length > 0) {
-          <i class="bi bi-bell-fill"></i>
-        } @else {
-          <i class="bi bi-bell"></i>
-        }
-        <span class="notification-count">
-          @if (estado.foraDaValidade.length < 9) {
-            {{ estado.foraDaValidade.length }}
-          } @else {
-            9+
-          }
-        </span>
-      </button>
-
-      <div class="separator"></div>
-
-      <div class="profile">
-        <img
-          src="img/default-avatar-profile-icon-social-media-user-image-gray-avatar-icon-blank-profile-silhouette-vector-illustration_561158-3407.avif"
-          alt="Perfil do usuário"
-        />
-        <span class="profile-name">{{ (authService.name$ | async) || 'Usuário' }}</span>
-
-        <div class="profile-menu" data-profile-menu>
-          <button
-            type="button"
-            class="profile-menu-toggle"
-            aria-label="Abrir menu do perfil"
-            aria-controls="profile-menu"
-            [attr.aria-expanded]="profileMenuOpen"
-            (click)="toggleProfileMenu()"
-          >
-            <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
-          </button>
-          @if (profileMenuOpen) {
-            <div class="profile-menu-dropdown" id="profile-menu">
-              <a routerLink="/login" (click)="profileMenuOpen = false">
-                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                Sair
-              </a>
-            </div>
-          }
-        </div>
-      </div>
-      <app-notification-dropdown-component></app-notification-dropdown-component>
-    </div>
-  </header>
-
   <main class="container">
     <div class="intro">
       <div>
@@ -76,7 +19,7 @@
           <div class="stat-heading">
             <span class="stat-title" [style.color]="stat.color">{{ stat.title }}</span>
           </div>
-          <strong [innerHTML]="countStats(stat.value)" ></strong><small>cadastradas no total</small>
+          <strong [innerHTML]="countStats(stat.value)"></strong><small>cadastradas no total</small>
 
           <div class="icon" [style.background]="stat.color" [style.borderColor]="stat.color">
             <i class="{{ stat.icon }}" [style.color]="stat.fontColor"></i>
@@ -239,7 +182,6 @@
       </aside>
     </div>
   </main>
-  <app-footer-component></app-footer-component>
   <app-modal-edit-component></app-modal-edit-component>
   <app-delete-component></app-delete-component>
 }
