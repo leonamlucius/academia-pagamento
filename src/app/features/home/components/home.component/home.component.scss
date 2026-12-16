@@ -242,11 +242,9 @@ h1 {
 .stat strong {
   font-size: 18px;
   letter-spacing: -0.04em;
-  color: #fb5237;
 }
 .stat small {
-  color: #798b7e;
-  font-size: 11px;
+  font-size: 12px;
 }
 .layout {
   display: grid;
@@ -289,7 +287,7 @@ h1 {
   color: inherit;
 }
 h2 {
-  font-size: 18px;
+  font-size: 20px;
   letter-spacing: -0.03em;
 }
 .muted {
@@ -341,13 +339,13 @@ td .span-dot {
 }
 
 td span.partial {
-  color: #fcb32c;
+  color: #ebb93c;
 }
 td span.paid {
-  color: #216843;
+  color: #3eac6a;
 }
 td span.late {
-  color: #eb1c05;
+  color: #e65959;
 }
 tr {
   transition: all 0.3s ease;
@@ -444,7 +442,7 @@ input::placeholder {
 
 .actions button {
   border: none;
-  background: #fb5237;
+  background: #f56d58;
   color: #fff;
   padding: 5px;
   border-radius: 3px;

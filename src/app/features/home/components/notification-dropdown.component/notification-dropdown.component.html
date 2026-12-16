@@ -1,4 +1,4 @@
-@if (notificationDropdownService.showNotificationDropdown$ | async) {
+@if (showDropdown) {
   <div class="notification-dropdown">
     @for (
       mensalidade of (HomeService.mensalidadeForaDaValidade$ | async) ?? [];
