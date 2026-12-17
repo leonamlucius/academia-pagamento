@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { NotificationDropdownService } from '../../../features/home/services/notification-dropdown-service';
 import { HomeService } from '../../../features/home/services/home-service';
 import { AuthService } from '../../../features/auth/services/auth-service';
@@ -17,7 +17,10 @@ import { Router } from '@angular/router';
     '(document:keydown.escape)': 'profileMenuOpen = false',
   },
 })
-export class TopBarComponent {
+export class TopBarComponent implements OnInit {
+  ngOnInit(): void {
+    this.activeLink = this.router.url;
+  }
   protected profileMenuOpen = false;
   constructor(
     protected notificationDropdownService: NotificationDropdownService,
@@ -36,7 +39,7 @@ export class TopBarComponent {
     },
   ];
 
-  public activeLink: string = '/home';
+  public activeLink: string = '';
 
   public navigate(link: string): void {
     this.activeLink = link;

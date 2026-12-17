@@ -5,7 +5,7 @@ import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { LOCALE_ID } from '@angular/core';
 import { provideEnvironmentNgxMask } from 'ngx-mask';
-
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { routes } from './app.routes';
 
 registerLocaleData(localePt);
@@ -17,5 +17,6 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     provideEnvironmentNgxMask(),
+    provideCharts(withDefaultRegisterables()),
   ],
 };
