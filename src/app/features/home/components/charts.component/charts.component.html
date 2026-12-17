@@ -1,1 +1,51 @@
-<p>charts.component works!</p>
+<main>
+  <div class="intro">
+    <h1>Gráficos</h1>
+
+    <h4>Visualize seus dados de mensalidades</h4>
+  </div>
+
+  <swiper-container navigation="true" pagination="true" slides-per-view="1">
+    <swiper-slide>
+      @if (totalMensalidades$ | async; as grafico) {
+        @if (grafico.dados; as dados) {
+          <div class="grafico">
+            <canvas
+              baseChart
+              [type]="'bar'"
+              [data]="dados"
+              [options]="opcoesMensalidades"
+              aria-label="Gráfico de mensalidades por status"
+              role="img"
+            ></canvas>
+          </div>
+        } @else {
+          <p role="alert">{{ grafico.erro }}</p>
+        }
+      } @else {
+        <p>Carregando gráfico...</p>
+      }
+    </swiper-slide>
+
+    <swiper-slide>
+      @if (totalMensalidadesValores$ | async; as graficoPie) {
+        @if (graficoPie.dados; as dadosPie) {
+          <div class="grafico">
+            <canvas
+              baseChart
+              [type]="'pie'"
+              [data]="dadosPie"
+              [options]="opcoesMensalidadesValores"
+              aria-label="Gráfico de mensalidades por status"
+              role="img"
+            ></canvas>
+          </div>
+        } @else {
+          <p role="alert">{{ graficoPie.erro }}</p>
+        }
+      } @else {
+        <p>Carregando gráfico...</p>
+      }
+    </swiper-slide>
+  </swiper-container>
+</main>
