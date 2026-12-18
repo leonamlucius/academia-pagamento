@@ -58,5 +58,4 @@ public class MensalidadeController {
         return service.patchMensalidade(id, input);
     }
 
-    
 }

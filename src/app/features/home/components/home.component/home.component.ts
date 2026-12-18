@@ -1,6 +1,13 @@
 import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgxMaskDirective } from 'ngx-mask';
@@ -13,6 +20,10 @@ import { DeleteService } from '../../services/delete-service';
 import { DeleteComponent } from '../delete.component/delete.component';
 import { AuthService } from '../../../auth/services/auth-service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChartData, ChartOptions } from 'chart.js';
+import { BaseChartDirective } from 'ng2-charts';
+import { catchError, of, tap } from 'rxjs';
+import { HistoricoMensalidade } from '../../services/home-service';
 
 @Component({
   selector: 'app-home',
@@ -26,6 +37,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     NotificationDropdownComponent,
     ModalEditComponent,
     DeleteComponent,
+    BaseChartDirective,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
@@ -41,8 +53,12 @@ export class HomeComponent implements OnInit {
   protected readonly modalEditService = inject(ModalEditService);
   protected readonly deleteService = inject(DeleteService);
   protected readonly authService = inject(AuthService);
+
   protected profileMenuOpen = false;
 
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  protected graficos: Record<string, ChartData<'line'>> = {};
   private readonly destroyRef = inject(DestroyRef);
 
   public stats = [
@@ -94,6 +110,8 @@ export class HomeComponent implements OnInit {
     ]),
   });
 
+  public historico: HistoricoMensalidade[] = [];
+
   constructor() {
     this.homeService.iniciar();
     this.atualizar();
@@ -120,16 +138,73 @@ export class HomeComponent implements OnInit {
         }
       },
     });
+
+    this.homeService.history().subscribe({
+      next: (historico: HistoricoMensalidade[]) => {
+        const meses = [...new Set(historico.map((item) => item.createdAt))].sort();
+
+        const cores: Record<string, string> = {
+          PENDENTE: '#ebb93c',
+          ATRASADA: '#e65959',
+          PAGA: '#3eac6a',
+        };
+
+        for (const status of Object.keys(cores)) {
+          this.graficos[status.toLowerCase()] = {
+            labels: meses,
+            datasets: [
+              {
+                data: meses.map((mes) => {
+                  const registro = historico.find((item) => item.createdAt === mes);
+
+                  if (!registro) return null;
+                  if (status === 'PENDENTE') return registro.quantPendente;
+                  if (status === 'ATRASADA') return registro.quantAtrasada;
+                  if (status === 'PAGA') return registro.quantPaga;
+                  return null;
+                }),
+                borderColor: cores[status],
+                borderWidth: 2,
+                tension: 0.3,
+                spanGaps: false,
+              },
+            ],
+          };
+        }
+
+        this.cdr.markForCheck();
+      },
+      error: (erro) => console.error('Erro ao buscar histórico:', erro),
+    });
   }
-  public countStats = (value: string): number => {
+
+  protected readonly opcoesHistorico: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { enabled: false },
+    },
+    scales: {
+      x: { display: false },
+      y: { display: false },
+    },
+    elements: {
+      point: { radius: 0 },
+    },
+  };
+  public countStats = (value: string): string => {
     const estado = this.homeService.estadoAtual;
     if (!estado.carregado) {
-      return 0;
+      return '0 cadastradas ao total';
     }
     if (value === 'mensalidade') {
-      return estado.mensalidades.length;
+      return estado.mensalidades.length + ' cadastradas ao total';
     }
-    return estado.mensalidades.filter((m) => m.status === value.toUpperCase()).length;
+    return (
+      estado.mensalidades.filter((m) => m.status === value.toUpperCase()).length +
+      ' cadastradas ao total'
+    );
   };
   protected readonly valorNumerico = (valor: unknown): number | null => {
     if (typeof valor === 'number') {

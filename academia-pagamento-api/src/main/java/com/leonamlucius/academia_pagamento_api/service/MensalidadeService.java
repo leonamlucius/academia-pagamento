@@ -2,11 +2,16 @@ package com.leonamlucius.academia_pagamento_api.service;
 
 import java.util.List;
 import com.leonamlucius.academia_pagamento_api.model.StatusMensalidade;
+import com.leonamlucius.academia_pagamento_api.model.User;
+import com.leonamlucius.academia_pagamento_api.repository.UserRepository;
+
 import java.util.List;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,16 +24,31 @@ import com.leonamlucius.academia_pagamento_api.dto.MensalidadeRequest;
 @Service
 public class MensalidadeService {
         private final MensalidadeRepository repository;
+        private final UserRepository repositoryUsuario;
 
-        public MensalidadeService(MensalidadeRepository repository) {
+        public MensalidadeService(MensalidadeRepository repository, UserRepository repositoryUsuario) {
                 this.repository = repository;
+                this.repositoryUsuario = repositoryUsuario;
+        }
+
+        public User getUser() {
+                Long userId = Long.valueOf(
+                                SecurityContextHolder.getContext()
+                                                .getAuthentication()
+                                                .getName());
+
+                return repositoryUsuario.findById(userId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED,
+                                                "Usuário não encontrado"));
         }
 
         public List<MensalidadeResponse> listar() {
                 return repository.findAll(Sort.by("vencimento", "id")).stream()
                                 .map(m -> new MensalidadeResponse(
                                                 m.getId(), m.getAluno(), m.getVencimento(),
-                                                m.getValor(), m.getContato(), m.getStatus()))
+                                                m.getValor(), m.getContato(), m.getStatus(), m.getCreatedAt(),
+                                                m.getUser().getId()))
                                 .toList();
         }
 
@@ -43,16 +63,20 @@ public class MensalidadeService {
                 if (input.vencimento().isBefore(LocalDate.now())) {
                         Mensalidade mensalidade = repository
                                         .save(new Mensalidade(null, input.aluno().trim(), input.vencimento(),
-                                                        input.valor(), input.contato(), StatusMensalidade.ATRASADA));
+                                                        input.valor(), input.contato(), StatusMensalidade.ATRASADA,
+                                                        LocalDateTime.now(), getUser()));
                         return new MensalidadeResponse(mensalidade.getId(), mensalidade.getAluno(),
                                         mensalidade.getVencimento(),
-                                        mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus());
+                                        mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus(),
+                                        mensalidade.getCreatedAt(), mensalidade.getUser().getId());
                 }
                 Mensalidade mensalidade = repository
                                 .save(new Mensalidade(null, input.aluno().trim(), input.vencimento(),
-                                                input.valor(), input.contato(), StatusMensalidade.PENDENTE));
+                                                input.valor(), input.contato(), StatusMensalidade.PENDENTE,
+                                                LocalDateTime.now(), getUser()));
                 return new MensalidadeResponse(mensalidade.getId(), mensalidade.getAluno(), mensalidade.getVencimento(),
-                                mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus());
+                                mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus(),
+                                mensalidade.getCreatedAt(), mensalidade.getUser().getId());
         }
 
         private boolean valorValido(BigDecimal valor) {
@@ -78,7 +102,8 @@ public class MensalidadeService {
 
                 return mensalidadesForaDaValidade.stream()
                                 .map(m -> new MensalidadeResponse(m.getId(), m.getAluno(), m.getVencimento(),
-                                                m.getValor(), m.getContato(), m.getStatus()))
+                                                m.getValor(), m.getContato(), m.getStatus(), m.getCreatedAt(),
+                                                m.getUser().getId()))
                                 .toList();
         }
 
@@ -110,6 +135,7 @@ public class MensalidadeService {
                 repository.save(mensalidade);
 
                 return new MensalidadeResponse(mensalidade.getId(), mensalidade.getAluno(), mensalidade.getVencimento(),
-                                mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus());
+                                mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus(),
+                                mensalidade.getCreatedAt(), mensalidade.getUser().getId());
         }
 }

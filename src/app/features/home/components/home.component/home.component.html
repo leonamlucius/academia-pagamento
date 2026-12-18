@@ -19,7 +19,25 @@
           <div class="stat-heading">
             <span class="stat-title" [style.color]="stat.color">{{ stat.title }}</span>
           </div>
-          <strong [innerHTML]="countStats(stat.value)"></strong><small>cadastradas no total</small>
+
+          <div class="footer">
+            <span>
+              <strong [innerHTML]="countStats(stat.value)"></strong>
+            </span>
+
+            @if (graficos[stat.value]; as grafico) {
+              <div class="grafico-historico">
+                <canvas
+                  baseChart
+                  [type]="'line'"
+                  [data]="grafico"
+                  [options]="opcoesHistorico"
+                  [attr.aria-label]="'Histórico de ' + stat.title"
+                  role="img"
+                ></canvas>
+              </div>
+            }
+          </div>
 
           <div class="icon" [style.background]="stat.color" [style.borderColor]="stat.color">
             <i class="{{ stat.icon }}" [style.color]="stat.fontColor"></i>

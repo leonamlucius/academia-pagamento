@@ -1,0 +1,7 @@
+
+ALTER TABLE history
+    DROP COLUMN IF EXISTS value,
+    DROP COLUMN IF EXISTS status,
+    ADD COLUMN quant_pendente INT NOT NULL DEFAULT 0,
+    ADD COLUMN quant_atrasada INT NOT NULL DEFAULT 0,
+    ADD COLUMN quant_paga INT NOT NULL DEFAULT 0;

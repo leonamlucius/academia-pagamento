@@ -4,11 +4,3 @@ CREATE TABLE mensalidade (
     vencimento DATE NOT NULL,
     valor DECIMAL(12, 2) NOT NULL
 );
-
-CREATE TABLE evento_simulado (
-    id VARCHAR(36) PRIMARY KEY,
-    mensalidade_id BIGINT NOT NULL REFERENCES mensalidade(id),
-    tipo VARCHAR(10) NOT NULL,
-    valor DECIMAL(12, 2) NOT NULL,
-    criado_em TIMESTAMP WITH TIME ZONE NOT NULL
-);
