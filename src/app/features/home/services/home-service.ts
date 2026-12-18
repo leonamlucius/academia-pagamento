@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, tap, map } from 'rxjs';
+import { BehaviorSubject, Observable, tap, map, catchError, of } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 export interface Mensalidade {
   id: number;
@@ -30,6 +31,14 @@ interface EstadoHome {
   searchQuery: string;
 }
 
+export interface HistoricoMensalidade {
+  userId: number;
+  quantPendente: number;
+  quantAtrasada: number;
+  quantPaga: number;
+  createdAt: string;
+}
+
 function estadoInicial(): EstadoHome {
   return {
     dropdownOpen: 0,
@@ -49,7 +58,7 @@ function estadoInicial(): EstadoHome {
 })
 export class HomeService {
   private readonly http = inject(HttpClient);
-  private readonly url = '/api/mensalidades';
+  private readonly url = `${environment.apiUrl}`;
 
   private mensalidadeForaDaValidadeSubject = new BehaviorSubject<Mensalidade[]>([]);
   private readonly estadoSubject = new BehaviorSubject<EstadoHome>(estadoInicial());
@@ -99,23 +108,40 @@ export class HomeService {
   }
 
   public listar(): Observable<Mensalidade[]> {
-    return this.http.get<Mensalidade[]>(this.url);
+    return this.http.get<Mensalidade[]>(this.url + '/api/mensalidades', { withCredentials: true });
   }
 
   public criar(mensalidade: CriacaoMensalidade): Observable<Mensalidade> {
-    return this.http.post<Mensalidade>(this.url, mensalidade);
+    return this.http.post<Mensalidade>(this.url + '/api/mensalidades', mensalidade, {
+      withCredentials: true,
+    });
   }
 
   public getAllForaDaValidade(): Observable<Mensalidade[]> {
-    return this.http.get<Mensalidade[]>(`${this.url}/fora-da-validade`).pipe(
-      tap((mensalidades) => {
-        this.mensalidadeForaDaValidadeSubject.next(mensalidades);
-        this.atualizarEstado({ foraDaValidade: mensalidades });
-      }),
-    );
+    return this.http
+      .get<Mensalidade[]>(`${this.url}/api/mensalidades/fora-da-validade`, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((mensalidades) => {
+          this.mensalidadeForaDaValidadeSubject.next(mensalidades);
+          this.atualizarEstado({ foraDaValidade: mensalidades });
+        }),
+      );
   }
 
   public delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.url}/${id}`);
+    return this.http.delete<void>(`${this.url}/api/mensalidades/${id}`, { withCredentials: true });
+  }
+
+  public history(): Observable<any> {
+    return this.http
+      .get<HistoricoMensalidade[]>(`${this.url}/history`, { withCredentials: true })
+      .pipe(
+        catchError((error) => {
+          console.error('Erro ao buscar histórico:', error);
+          return of([]);
+        }),
+      );
   }
 }

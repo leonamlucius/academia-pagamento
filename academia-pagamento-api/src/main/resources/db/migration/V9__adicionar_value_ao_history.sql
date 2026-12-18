@@ -1,0 +1,9 @@
+ALTER TABLE history
+ADD COLUMN value VARCHAR(255);
+
+UPDATE history
+SET value = '0'
+WHERE value IS NULL;
+
+ALTER TABLE history
+ALTER COLUMN value SET NOT NULL;
