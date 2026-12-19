@@ -16,7 +16,6 @@ import com.leonamlucius.academia_pagamento_api.repository.HistoryRepository;
 import com.leonamlucius.academia_pagamento_api.repository.MensalidadeRepository;
 import com.leonamlucius.academia_pagamento_api.repository.UserRepository;
 import com.leonamlucius.academia_pagamento_api.dto.HistoryResponse;
-import com.leonamlucius.academia_pagamento_api.dto.StatusHistory;
 import com.leonamlucius.academia_pagamento_api.model.Mensalidade;
 import com.leonamlucius.academia_pagamento_api.model.StatusMensalidade;
 import com.leonamlucius.academia_pagamento_api.model.User;

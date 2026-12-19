@@ -2,22 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, tap, map, catchError, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-
-export interface Mensalidade {
-  id: number;
-  aluno: string;
-  vencimento: string;
-  valor: number;
-  contato: string | null;
-  status: string | null;
-}
-
-export interface CriacaoMensalidade {
-  aluno: string;
-  vencimento: string;
-  valor: number | string | null;
-  contato: string | null;
-}
+import { HistoricoMensalidade } from '../models/historico-mensalidade';
+import { Mensalidade } from '../models/mensalidade';
+import { CriacaoMensalidade } from '../models/criacao-mensalidade';
 
 interface EstadoHome {
   dropdownOpen: number;
@@ -29,14 +16,6 @@ interface EstadoHome {
   erro: string;
   mensagem: string;
   searchQuery: string;
-}
-
-export interface HistoricoMensalidade {
-  userId: number;
-  quantPendente: number;
-  quantAtrasada: number;
-  quantPaga: number;
-  createdAt: string;
 }
 
 function estadoInicial(): EstadoHome {
