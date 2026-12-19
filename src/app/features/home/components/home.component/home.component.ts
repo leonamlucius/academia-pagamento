@@ -11,7 +11,7 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgxMaskDirective } from 'ngx-mask';
-import { HomeService, Mensalidade } from '../../services/home-service';
+import { HomeService} from '../../services/home-service';
 import { NotificationDropdownService } from '../../services/notification-dropdown-service';
 import { NotificationDropdownComponent } from '../notification-dropdown.component/notification-dropdown.component';
 import { ModalEditComponent } from '../modal-edit.component/modal-edit.component';
@@ -23,7 +23,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ChartData, ChartOptions } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
 import { catchError, of, tap } from 'rxjs';
-import { HistoricoMensalidade } from '../../services/home-service';
+import { HistoricoMensalidade } from '../../models/historico-mensalidade';
+import { Mensalidade } from '../../models/mensalidade';
 
 @Component({
   selector: 'app-home',

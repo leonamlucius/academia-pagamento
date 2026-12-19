@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { Mensalidade } from './home-service';
-import { CriacaoMensalidade } from './home-service';
+import { Mensalidade } from '../models/mensalidade';
+import { CriacaoMensalidade } from '../models/criacao-mensalidade';
 
 @Injectable({
   providedIn: 'root',

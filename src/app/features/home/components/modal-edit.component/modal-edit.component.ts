@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import type { Mensalidade } from '../../services/home-service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ModalEditService } from '../../services/modal-edit-service';
 import { AsyncPipe } from '@angular/common';
 import { NgxMaskDirective } from 'ngx-mask';
 import { HomeService } from '../../services/home-service';
+import { Mensalidade } from '../../models/mensalidade';
 
 @Component({
   selector: 'app-modal-edit-component',
