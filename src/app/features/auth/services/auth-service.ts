@@ -20,23 +20,21 @@ export class AuthService {
   public name$ = this.nameSubject.asObservable();
 
   public login(credentials: { email: string; password: string }): Observable<any> {
-    return this.http
-      .post<any>(`${this.url + '/login'}`, credentials, { withCredentials: true })
-      .pipe(
-        tap((response) => {
-          console.log('Login response:', response);
-          this.nameSubject.next(response.username);
-          this.router.navigate(['/home']);
-        }),
-      );
+    return this.http.post<any>(`${this.url + '/login'}`, credentials).pipe(
+      tap((response) => {
+        console.log('Login response:', response);
+        this.nameSubject.next(response.username);
+        this.router.navigate(['/home']);
+      }),
+    );
   }
 
   public testJwt(): Observable<boolean> {
-    return this.http.get<boolean>(`${this.url}/jwtTest`, { withCredentials: true });
+    return this.http.get<boolean>(`${this.url}/jwtTest`);
   }
 
   public logout(): Observable<any> {
-    return this.http.post<any>(`${this.url + '/logout'}`, {}, { withCredentials: true }).pipe(
+    return this.http.post<any>(`${this.url + '/logout'}`, {}).pipe(
       tap(() => {
         this.nameSubject.next(null);
       }),

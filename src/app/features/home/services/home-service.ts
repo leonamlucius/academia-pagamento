@@ -87,20 +87,16 @@ export class HomeService {
   }
 
   public listar(): Observable<Mensalidade[]> {
-    return this.http.get<Mensalidade[]>(this.url + '/api/mensalidades', { withCredentials: true });
+    return this.http.get<Mensalidade[]>(this.url + '/api/mensalidades');
   }
 
   public criar(mensalidade: CriacaoMensalidade): Observable<Mensalidade> {
-    return this.http.post<Mensalidade>(this.url + '/api/mensalidades', mensalidade, {
-      withCredentials: true,
-    });
+    return this.http.post<Mensalidade>(this.url + '/api/mensalidades', mensalidade);
   }
 
   public getAllForaDaValidade(): Observable<Mensalidade[]> {
     return this.http
-      .get<Mensalidade[]>(`${this.url}/api/mensalidades/fora-da-validade`, {
-        withCredentials: true,
-      })
+      .get<Mensalidade[]>(`${this.url}/api/mensalidades/fora-da-validade`)
       .pipe(
         tap((mensalidades) => {
           this.mensalidadeForaDaValidadeSubject.next(mensalidades);
@@ -110,12 +106,12 @@ export class HomeService {
   }
 
   public delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.url}/api/mensalidades/${id}`, { withCredentials: true });
+    return this.http.delete<void>(`${this.url}/api/mensalidades/${id}`);
   }
 
   public history(): Observable<any> {
     return this.http
-      .get<HistoricoMensalidade[]>(`${this.url}/history`, { withCredentials: true })
+      .get<HistoricoMensalidade[]>(`${this.url}/history`)
       .pipe(
         catchError((error) => {
           console.error('Erro ao buscar histórico:', error);
