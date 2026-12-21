@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 import lombok.RequiredArgsConstructor;
-
+import com.leonamlucius.academia_pagamento_api.service.UserService;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,6 +16,7 @@ import com.leonamlucius.academia_pagamento_api.repository.HistoryRepository;
 import com.leonamlucius.academia_pagamento_api.repository.MensalidadeRepository;
 import com.leonamlucius.academia_pagamento_api.repository.UserRepository;
 import com.leonamlucius.academia_pagamento_api.dto.HistoryResponse;
+import com.leonamlucius.academia_pagamento_api.dto.UserResponse;
 import com.leonamlucius.academia_pagamento_api.model.Mensalidade;
 import com.leonamlucius.academia_pagamento_api.model.StatusMensalidade;
 import com.leonamlucius.academia_pagamento_api.model.User;
@@ -29,17 +30,11 @@ public class HistoryService {
         private final HistoryRepository historyRepository;
         private final MensalidadeRepository mensalidadeRepository;
         private final UserRepository userRepository;
+        private final UserService userService;
+        private final UserRepository repositoryUsuario;
 
-        public User getUser() {
-                Long userId = Long.valueOf(
-                                SecurityContextHolder.getContext()
-                                                .getAuthentication()
-                                                .getName());
-
-                return userRepository.findById(userId)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.UNAUTHORIZED,
-                                                "Usuário não encontrado"));
+        public UserResponse getUser() {
+                return userService.getUser();
         }
 
         private int count(List<Mensalidade> lista, StatusMensalidade status) {
@@ -86,8 +81,11 @@ public class HistoryService {
 
         public List<HistoryResponse> getHistoryResponses() {
                 List<History> histories = historyRepository.findAll();
+                User user = repositoryUsuario.findById(getUser().id())
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
                 return histories.stream()
-                                .filter(history -> history.getUserId().equals(getUser().getId()))
+                                .filter(history -> history.getUserId().equals(user.getId()))
                                 .map(history -> new HistoryResponse(
                                                 history.getId(),
                                                 history.getUserId(),

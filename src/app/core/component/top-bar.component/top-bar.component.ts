@@ -6,6 +6,7 @@ import { NotificationDropdownComponent } from '../../../features/home/components
 import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
+import { TopBarService } from '../../../core/services/top-bar-service';
 
 @Component({
   selector: 'app-top-bar-component',
@@ -18,16 +19,23 @@ import { Router } from '@angular/router';
   },
 })
 export class TopBarComponent implements OnInit {
-  ngOnInit(): void {
-    this.activeLink = this.router.url;
-  }
-  protected profileMenuOpen = false;
   constructor(
     protected notificationDropdownService: NotificationDropdownService,
     protected homeService: HomeService,
     protected authService: AuthService,
     protected router: Router,
+    protected topBarService: TopBarService,
   ) {}
+  protected name: string = '';
+  ngOnInit(): void {
+    this.activeLink = this.router.url;
+
+    this.topBarService.info().subscribe((info) => {
+      this.name = info.username;
+    });
+  }
+  protected profileMenuOpen = false;
+
   public menu = [
     {
       title: 'Home',

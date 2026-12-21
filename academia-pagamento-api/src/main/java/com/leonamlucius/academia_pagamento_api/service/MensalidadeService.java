@@ -4,6 +4,8 @@ import java.util.List;
 import com.leonamlucius.academia_pagamento_api.model.StatusMensalidade;
 import com.leonamlucius.academia_pagamento_api.model.User;
 import com.leonamlucius.academia_pagamento_api.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import com.leonamlucius.academia_pagamento_api.dto.UserResponse;
 
 import java.util.List;
 import java.math.BigDecimal;
@@ -22,25 +24,14 @@ import com.leonamlucius.academia_pagamento_api.dto.MensalidadeResponse;
 import com.leonamlucius.academia_pagamento_api.dto.MensalidadeRequest;
 
 @Service
+@RequiredArgsConstructor
 public class MensalidadeService {
+        private final UserService userService;
         private final MensalidadeRepository repository;
         private final UserRepository repositoryUsuario;
 
-        public MensalidadeService(MensalidadeRepository repository, UserRepository repositoryUsuario) {
-                this.repository = repository;
-                this.repositoryUsuario = repositoryUsuario;
-        }
-
-        public User getUser() {
-                Long userId = Long.valueOf(
-                                SecurityContextHolder.getContext()
-                                                .getAuthentication()
-                                                .getName());
-
-                return repositoryUsuario.findById(userId)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.UNAUTHORIZED,
-                                                "Usuário não encontrado"));
+        public UserResponse getUser() {
+                return userService.getUser();
         }
 
         public List<MensalidadeResponse> listar() {
@@ -60,20 +51,26 @@ public class MensalidadeService {
                                         "Informe aluno, vencimento e valor positivo com até 2 casas decimais; contato deve ter até 255 caracteres.");
                 }
 
+                User user = repositoryUsuario.findById(getUser().id())
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
+
                 if (input.vencimento().isBefore(LocalDate.now())) {
+
                         Mensalidade mensalidade = repository
                                         .save(new Mensalidade(null, input.aluno().trim(), input.vencimento(),
                                                         input.valor(), input.contato(), StatusMensalidade.ATRASADA,
-                                                        LocalDateTime.now(), getUser()));
+                                                        LocalDateTime.now(), user));
                         return new MensalidadeResponse(mensalidade.getId(), mensalidade.getAluno(),
                                         mensalidade.getVencimento(),
                                         mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus(),
                                         mensalidade.getCreatedAt(), mensalidade.getUser().getId());
                 }
+
                 Mensalidade mensalidade = repository
                                 .save(new Mensalidade(null, input.aluno().trim(), input.vencimento(),
                                                 input.valor(), input.contato(), StatusMensalidade.PENDENTE,
-                                                LocalDateTime.now(), getUser()));
+                                                LocalDateTime.now(), user));
                 return new MensalidadeResponse(mensalidade.getId(), mensalidade.getAluno(), mensalidade.getVencimento(),
                                 mensalidade.getValor(), mensalidade.getContato(), mensalidade.getStatus(),
                                 mensalidade.getCreatedAt(), mensalidade.getUser().getId());
