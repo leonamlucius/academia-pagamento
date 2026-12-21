@@ -6,6 +6,9 @@ import com.leonamlucius.academia_pagamento_api.dto.UserResponse;
 import com.leonamlucius.academia_pagamento_api.dto.UserRequest;
 import com.leonamlucius.academia_pagamento_api.service.JwtService;
 import com.leonamlucius.academia_pagamento_api.service.UserService;
+
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
@@ -66,7 +69,6 @@ public class UserController {
                                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                                 .body(usuario);
         }
-        
 
         @PostMapping("/logout")
         public ResponseEntity<Void> logout() {
@@ -88,9 +90,8 @@ public class UserController {
                 return ResponseEntity.ok(true);
         }
 
-
         @GetMapping("/info")
-        public ResponseEntity<UserResponse> getMe() {
+        public ResponseEntity<UserResponse> info(HttpServletResponse httpResponse) {
                 UserResponse usuario = userService.getUser();
                 return ResponseEntity.ok(usuario);
         }
