@@ -2,13 +2,17 @@ package com.leonamlucius.academia_pagamento_api.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.leonamlucius.academia_pagamento_api.repository.UserRepository;
 import com.leonamlucius.academia_pagamento_api.model.User;
 import com.leonamlucius.academia_pagamento_api.dto.UserResponse;
 import com.leonamlucius.academia_pagamento_api.dto.UserRequest;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @RequiredArgsConstructor
@@ -55,4 +59,21 @@ public class UserService {
                 foundUser.getUpdated_At() == null ? null : foundUser.getUpdated_At().toString());
     }
 
+    public UserResponse getUser() {
+        Long userId = Long.valueOf(
+                SecurityContextHolder.getContext()
+                        .getAuthentication()
+                        .getName());
+
+        return userRepository.findById(userId)
+                .map(user -> new UserResponse(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getEmail(),
+                        user.getCreated_At() == null ? null : user.getCreated_At().toString(),
+                        user.getUpdated_At() == null ? null : user.getUpdated_At().toString()))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Usuário não encontrado"));
+    }
 }

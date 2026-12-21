@@ -88,4 +88,11 @@ public class UserController {
                 return ResponseEntity.ok(true);
         }
 
+
+        @GetMapping("/info")
+        public ResponseEntity<UserResponse> getMe() {
+                UserResponse usuario = userService.getUser();
+                return ResponseEntity.ok(usuario);
+        }
+
 }
