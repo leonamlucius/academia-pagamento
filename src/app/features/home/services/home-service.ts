@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { HistoricoMensalidade } from '../models/historico-mensalidade';
 import { Mensalidade } from '../models/mensalidade';
 import { CriacaoMensalidade } from '../models/criacao-mensalidade';
+import { ToastService } from '../../../shared/services/toast-service';
 
 interface EstadoHome {
   dropdownOpen: number;
@@ -37,6 +38,7 @@ function estadoInicial(): EstadoHome {
 })
 export class HomeService {
   private readonly http = inject(HttpClient);
+  private readonly toastService = inject(ToastService);
   private readonly url = `${environment.apiUrl}`;
 
   private mensalidadeForaDaValidadeSubject = new BehaviorSubject<Mensalidade[]>([]);
@@ -91,18 +93,24 @@ export class HomeService {
   }
 
   public criar(mensalidade: CriacaoMensalidade): Observable<Mensalidade> {
+    if (!mensalidade.aluno || !mensalidade.valor || !mensalidade.vencimento) {
+      this.toastService.addToast(
+        'Erro',
+        'Preencha todos os campos obrigatórios da mensalidade.',
+        'error'
+      );
+      throw new Error('Mensalidade inválida');
+    }
     return this.http.post<Mensalidade>(this.url + '/api/mensalidades', mensalidade);
   }
 
   public getAllForaDaValidade(): Observable<Mensalidade[]> {
-    return this.http
-      .get<Mensalidade[]>(`${this.url}/api/mensalidades/fora-da-validade`)
-      .pipe(
-        tap((mensalidades) => {
-          this.mensalidadeForaDaValidadeSubject.next(mensalidades);
-          this.atualizarEstado({ foraDaValidade: mensalidades });
-        }),
-      );
+    return this.http.get<Mensalidade[]>(`${this.url}/api/mensalidades/fora-da-validade`).pipe(
+      tap((mensalidades) => {
+        this.mensalidadeForaDaValidadeSubject.next(mensalidades);
+        this.atualizarEstado({ foraDaValidade: mensalidades });
+      }),
+    );
   }
 
   public delete(id: number): Observable<void> {
@@ -110,13 +118,11 @@ export class HomeService {
   }
 
   public history(): Observable<any> {
-    return this.http
-      .get<HistoricoMensalidade[]>(`${this.url}/history`)
-      .pipe(
-        catchError((error) => {
-          console.error('Erro ao buscar histórico:', error);
-          return of([]);
-        }),
-      );
+    return this.http.get<HistoricoMensalidade[]>(`${this.url}/history`).pipe(
+      catchError((error) => {
+        console.error('Erro ao buscar histórico:', error);
+        return of([]);
+      }),
+    );
   }
 }
