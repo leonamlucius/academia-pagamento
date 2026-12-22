@@ -1,0 +1,18 @@
+<div class="toast-wrapper">
+  @for (toast of toastService.allToasts$ | async; track toast.toastIndex) {
+    <div class="toast-container" [class.is-hiding]="toast.isHiding">
+      <button class="close-button" (click)="closeToast(toast.toastIndex)">
+        <i class="bi bi-x-lg"></i>
+      </button>
+
+      <div class="container">
+        <div class="title">
+          <span [innerHTML]="getIcon(toast.messageType)" [class]="toast.messageType"></span>
+          <p class="toast-title">{{ toast.title }}</p>
+        </div>
+
+        <p class="toast-message">{{ toast.message }}</p>
+      </div>
+    </div>
+  }
+</div>

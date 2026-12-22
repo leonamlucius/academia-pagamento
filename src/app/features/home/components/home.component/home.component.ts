@@ -11,7 +11,7 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgxMaskDirective } from 'ngx-mask';
-import { HomeService} from '../../services/home-service';
+import { HomeService } from '../../services/home-service';
 import { NotificationDropdownService } from '../../services/notification-dropdown-service';
 import { NotificationDropdownComponent } from '../notification-dropdown.component/notification-dropdown.component';
 import { ModalEditComponent } from '../modal-edit.component/modal-edit.component';
@@ -250,24 +250,8 @@ export class HomeComponent implements OnInit {
   }
 
   protected criar(): void {
-    if (
-      this.formulario.invalid ||
-      !this.formulario.controls.aluno.value.trim() ||
-      this.homeService.estadoAtual.salvando
-    ) {
-      this.formulario.markAllAsTouched();
-      return;
-    }
-    this.homeService.atualizarEstado({ salvando: true, erro: '', mensagem: '' });
     this.homeService.criar(this.formulario.getRawValue()).subscribe({
-      next: () => {
-        this.formulario.reset();
-        this.homeService.atualizarEstado({
-          salvando: false,
-          mensagem: 'Mensalidade cadastrada com sucesso.',
-        });
-        this.atualizar();
-      },
+      next: () => {},
       error: (error: HttpErrorResponse) => this.falhou(error),
     });
   }
