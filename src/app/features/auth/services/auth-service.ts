@@ -30,13 +30,11 @@ export class AuthService {
         console.log('Login response:', response);
         this.nameSubject.next(response.username);
         this.router.navigate(['/home']);
+        this.toastService.addToast('Sucesso', 'Login realizado com sucesso', 'success');
       }),
       catchError((error) => {
         this.toastService.addToast('Erro', 'Falha ao realizar login', 'error');
         throw error;
-      }),
-      finalize(() => {
-        this.toastService.addToast('Sucesso', 'Login finalizado', 'success');
       }),
     );
   }
