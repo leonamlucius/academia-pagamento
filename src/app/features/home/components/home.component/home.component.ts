@@ -251,7 +251,9 @@ export class HomeComponent implements OnInit {
 
   protected criar(): void {
     this.homeService.criar(this.formulario.getRawValue()).subscribe({
-      next: () => {},
+      next: () => {
+        this.homeService.atualizar();
+      },
       error: (error: HttpErrorResponse) => this.falhou(error),
     });
   }
